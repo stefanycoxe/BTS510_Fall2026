@@ -11,7 +11,7 @@ format:
 
 ## Linear regression
 
-* **Due Sunday, November 16 by end of day (midnight)**
+* **Due Sunday, November 8 by end of day (midnight)**
 
 * Complete the assignment in a Quarto (.qmd) document and render it to HTML and PDF.
   * Upload all three files (.qmd, .html, .pdf) to the assignment on Canvas.

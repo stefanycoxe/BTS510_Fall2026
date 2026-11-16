@@ -13,7 +13,7 @@ website:
       - index.qmd      
       - syllabus.qmd                         
       - schedule.qmd             
-      - materials.qmd
+      - materials.qmd 
       - assignments.qmd                       
       - refs.qmd         
 
