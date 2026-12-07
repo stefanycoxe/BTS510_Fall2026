@@ -24,17 +24,17 @@ title: "Assignments"
 
 :::
 
-<!-- ::: {.callout-note title="Part 3: Due December 17, 2026" collapse=false} -->
+::: {.callout-note title="Part 3: Due December 17, 2026" collapse=false}
 
-<!-- * [Presentation](assignments/present.qmd){target="_blank"} -->
+* [Presentation](assignments/present.qmd){target="_blank"}
 
-<!-- ::: -->
+:::
 
-<!-- ::: {.callout-note title="Part 4: Due December 20, 2026" collapse=false} -->
+::: {.callout-note title="Part 4: Due December 20, 2026" collapse=false}
 
-<!-- * [Paper](assignments/paper.qmd){target="_blank"} -->
+* [Paper](assignments/paper.qmd){target="_blank"}
 
-<!-- ::: -->
+:::
 
 :::
 
@@ -63,7 +63,7 @@ title: "Assignments"
 
 :::
 
-::: {.callout-tip title="Homework 5: Due November 22, 2026" collapse=false}
+::: {.callout-tip title="Homework 5: Due November 22, 2026" collapse=true}
 
 * [Homework 5](assignments/hw5.qmd){target="_blank"}
 

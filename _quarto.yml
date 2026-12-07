@@ -8,7 +8,7 @@ website:
     logo: "BTS510_F26.png"
     style: "docked"       
     search: true   
-    collapse-level: 1                    
+    collapse-level: 1                         
     contents:
       - index.qmd      
       - syllabus.qmd                         

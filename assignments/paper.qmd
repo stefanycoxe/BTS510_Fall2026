@@ -1,0 +1,24 @@
+---
+title: "Final project: Part 4"
+format:
+  html:
+    embed-resources: true
+    self-contained: true
+    self-contained-math: true
+    html-math-method: katex
+    code-tools: true
+---
+
+## Final paper
+
+* Assignment due by midnight on Sunday, December 20, 2026
+  * Upload your paper to Canvas
+
+* Write up your project like a standard article
+  * Introduction (brief), Methods, Results, Discussion
+  * Keep in mind: Research question $\rightarrow$ Analysis $\rightarrow$ Result $\rightarrow$ Answering the research question
+* **My estimate** of how long it should be: ~ 10 pages (including a couple figures and some references)
+  * But you know how you write, so 10 pages is not a limit or a goal necessary, but a guide
+  * If you have more than 15 pages, it's too long
+  * If you only have about 5 pages, it's too short
+* I don't care about formatting style or anything like that

@@ -2722,7 +2722,7 @@
     "href": "assignments.html",
     "title": "Assignments",
     "section": "",
-    "text": "TipFinal Project\n\n\n\n\n\nBig picture: You will select a dataset, propose some research questions that can be answered using linear models (i.e., regression), write up the results, and present your findings to the class.\n\nThere will be 4 parts to the project throughout the semester\n\nDataset selection\nProposal\nPresentation\nFinal paper\n\n\n\n\n\n\n\n\nNotePart 1: Due September 27, 2026\n\n\n\n\n\n\nDataset selection\n\n\n\n\n\n\n\n\n\n\nNotePart 2: Due November 1, 2026\n\n\n\n\n\n\nProposal\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nTipHomework 1: Due September 13, 2026\n\n\n\n\n\n\nHomework 1\n\n\n\n\n\n\n\n\n\n\nTipHomework 2: Due October 4, 2026\n\n\n\n\n\n\nHomework 2\n\n\n\n\n\n\n\n\n\n\nTipHomework 3: Due October 18, 2026\n\n\n\n\n\n\nHomework 3\n\n\n\n\n\n\n\n\n\n\nTipHomework 4: Due November 8, 2026\n\n\n\n\n\n\nHomework 4\n\n\n\n\n\n\n\n\n\n\nTipHomework 5: Due November 22, 2026\n\n\n\n\n\n\nHomework 5",
+    "text": "TipFinal Project\n\n\n\n\n\nBig picture: You will select a dataset, propose some research questions that can be answered using linear models (i.e., regression), write up the results, and present your findings to the class.\n\nThere will be 4 parts to the project throughout the semester\n\nDataset selection\nProposal\nPresentation\nFinal paper\n\n\n\n\n\n\n\n\nNotePart 1: Due September 27, 2026\n\n\n\n\n\n\nDataset selection\n\n\n\n\n\n\n\n\n\n\nNotePart 2: Due November 1, 2026\n\n\n\n\n\n\nProposal\n\n\n\n\n\n\n\n\n\n\nNotePart 3: Due December 17, 2026\n\n\n\n\n\n\nPresentation\n\n\n\n\n\n\n\n\n\n\nNotePart 4: Due December 20, 2026\n\n\n\n\n\n\nPaper\n\n\n\n\n\n\n\n\n\n\n\n\n\nTipHomework 1: Due September 13, 2026\n\n\n\n\n\n\nHomework 1\n\n\n\n\n\n\n\n\n\n\nTipHomework 2: Due October 4, 2026\n\n\n\n\n\n\nHomework 2\n\n\n\n\n\n\n\n\n\n\nTipHomework 3: Due October 18, 2026\n\n\n\n\n\n\nHomework 3\n\n\n\n\n\n\n\n\n\n\nTipHomework 4: Due November 8, 2026\n\n\n\n\n\n\nHomework 4\n\n\n\n\n\n\n\n\n\n\nTipHomework 5: Due November 22, 2026\n\n\n\n\n\n\nHomework 5",
     "crumbs": [
       "Assignments"
     ]
@@ -3160,6 +3160,16 @@
     "title": "Materials",
     "section": "Week 13: Survival analysis",
     "text": "Week 13: Survival analysis\n\nLearning objectives\n\nConduct analysis on time-to-event outcomes\n\nKaplan-Meier curve, proportional hazards regression\n\nDescribe issues related to time-to-event analysis\n\nCensoring, proportional hazards, time-varying predictors\n\n\n\n\nBefore class: Lecture\n\nLecture 13\nSlides (html)\n\n\n\nDuring class: Lab\n\nLab 13 (html with link to code)\n\n\n\nAfter class: Assignment\n\nNo homework this week",
+    "crumbs": [
+      "Materials"
+    ]
+  },
+  {
+    "objectID": "materials.html#week-14-repeated-measures",
+    "href": "materials.html#week-14-repeated-measures",
+    "title": "Materials",
+    "section": "Week 14: Repeated measures",
+    "text": "Week 14: Repeated measures\n\nLearning objectives\n\nConduct longitudinal analyses using linear mixed models\nDescribe differences between population-averaged and subject-specific models for longitudinal data\n\n\n\nBefore class: Lecture\n\nLecture 14 (requires Cedars-Sinai login)\nSlides (html)\n\n\n\nDuring class: Lab\n\nLab 14 (html with link to code): To be added\n\n\n\nAfter class: Assignment\n\nNo homework this week",
     "crumbs": [
       "Materials"
     ]
@@ -5553,5 +5563,33 @@
     "title": "Introduction to Biostatistics",
     "section": "4.1 Interactions",
     "text": "4.1 Interactions\n\nNon-additive effects\n\nRelationship differs across groups\nEasy to add to the model\n\nInterpretation is more difficult"
+  },
+  {
+    "objectID": "assignments/present.html",
+    "href": "assignments/present.html",
+    "title": "Final project: Part 3",
+    "section": "",
+    "text": "Given in class on Thursday, December 17, 2026\n\nAlso upload your presentation to Canvas\n\nBrief presentation about your project\n\nShoot for ~5 minutes to allow for questions and inevitable underestimation of how long you’ll talk\nEach of you will have ~9 minutes, including switching between people\nJust the highlights or the most interesting thing you found\n\nSoft limit of 5 slides\nFeel free to make your presentation in whatever format you’d like BUT\n\nRemember that you can use quarto to make slides that do all the analyses and make all the plots"
+  },
+  {
+    "objectID": "assignments/present.html#presentation",
+    "href": "assignments/present.html#presentation",
+    "title": "Final project: Part 3",
+    "section": "",
+    "text": "Given in class on Thursday, December 17, 2026\n\nAlso upload your presentation to Canvas\n\nBrief presentation about your project\n\nShoot for ~5 minutes to allow for questions and inevitable underestimation of how long you’ll talk\nEach of you will have ~9 minutes, including switching between people\nJust the highlights or the most interesting thing you found\n\nSoft limit of 5 slides\nFeel free to make your presentation in whatever format you’d like BUT\n\nRemember that you can use quarto to make slides that do all the analyses and make all the plots"
+  },
+  {
+    "objectID": "assignments/paper.html",
+    "href": "assignments/paper.html",
+    "title": "Final project: Part 4",
+    "section": "",
+    "text": "Assignment due by midnight on Sunday, December 20, 2026\n\nUpload your paper to Canvas\n\nWrite up your project like a standard article\n\nIntroduction (brief), Methods, Results, Discussion\nKeep in mind: Research question \\rightarrow Analysis \\rightarrow Result \\rightarrow Answering the research question\n\nMy estimate of how long it should be: ~ 10 pages (including a couple figures and some references)\n\nBut you know how you write, so 10 pages is not a limit or a goal necessary, but a guide\nIf you have more than 15 pages, it’s too long\nIf you only have about 5 pages, it’s too short\n\nI don’t care about formatting style or anything like that"
+  },
+  {
+    "objectID": "assignments/paper.html#final-paper",
+    "href": "assignments/paper.html#final-paper",
+    "title": "Final project: Part 4",
+    "section": "",
+    "text": "Assignment due by midnight on Sunday, December 20, 2026\n\nUpload your paper to Canvas\n\nWrite up your project like a standard article\n\nIntroduction (brief), Methods, Results, Discussion\nKeep in mind: Research question \\rightarrow Analysis \\rightarrow Result \\rightarrow Answering the research question\n\nMy estimate of how long it should be: ~ 10 pages (including a couple figures and some references)\n\nBut you know how you write, so 10 pages is not a limit or a goal necessary, but a guide\nIf you have more than 15 pages, it’s too long\nIf you only have about 5 pages, it’s too short\n\nI don’t care about formatting style or anything like that"
   }
 ]

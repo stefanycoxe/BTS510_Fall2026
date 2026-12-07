@@ -343,7 +343,7 @@ title: "Materials"
 
 :::
 
-::: {.callout-tip title="Week 13" collapse=false}
+::: {.callout-tip title="Week 13" collapse=true}
 
 ## Week 13: Survival analysis
 
@@ -370,6 +370,28 @@ title: "Materials"
 :::
 
 
+::: {.callout-tip title="Week 14" collapse=false}
 
+## Week 14: Repeated measures
+
+### Learning objectives
+
+* **Conduct** longitudinal analyses using linear mixed models
+* **Describe** differences between population-averaged and subject-specific models for longitudinal data
+
+### Before class: Lecture
+
+* [Lecture 14](https://cedarssinai-my.sharepoint.com/:v:/r/personal/yanely_hernandez_cshs_org/Documents/%5BHome%5D%20Yanely%27s%20Folder/Biostatistics%20Core%20Shared%20Drive/Administrative/Special%20Projects/Statistics%20in%20Medical%20Research%20Series/2026/Presentations%20%26%20Recordings/Mixed-Effect%20Models%20for%20Longitudinal%20Studies%20111726/Statistics%20in%20Medical%20Research%20Fall%202026%20Lecture%20Series-20261117_160114-Meeting%20Recording%20(1).mp4?d=w49e9bbcd6bdf4c0dbd8a6cd119380352&csf=1&web=1&e=2oYqO5){target="_blank"} (requires Cedars-Sinai login)
+* [Slides (html)](/slides/StatsinMed 111726.html){target="_blank"}
+
+### During class: Lab
+
+* [Lab 14 (html with link to code)](){target="_blank"}: To be added
+
+### After class: Assignment
+
+* **No homework this week**
+
+:::
 
 

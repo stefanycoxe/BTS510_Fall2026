@@ -1,0 +1,23 @@
+---
+title: "Final project: Part 3"
+format:
+  html:
+    embed-resources: true
+    self-contained: true
+    self-contained-math: true
+    html-math-method: katex
+    code-tools: true
+---
+
+## Presentation
+
+* Given in class on Thursday, December 17, 2026
+  * Also upload your presentation to Canvas
+
+* **Brief** presentation about your project
+  * **Shoot for ~5 minutes** to allow for questions and inevitable underestimation of how long you'll talk 
+  * Each of you will have ~9 minutes, including switching between people
+  * Just the highlights or the most interesting thing you found
+* **Soft limit** of 5 slides
+* Feel free to make your presentation in whatever format you'd like BUT
+  * **Remember that you can use quarto to make slides** that do all the analyses and make all the plots
