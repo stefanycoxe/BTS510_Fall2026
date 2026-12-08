@@ -1,0 +1,487 @@
+---
+title: "BTS 510 Lab 14"
+format:
+  html:
+    embed-resources: true
+    self-contained-math: true
+    html-math-method: katex
+    number-sections: true
+    toc: true
+    toc-depth: 6
+    code-tools: true
+    code-block-bg: true
+    code-block-border-left: "#31BAE9"
+---
+
+```{r}
+#| label: setup
+set.seed(12345)
+library(tidyverse)
+library(kableExtra)
+library(lme4)
+library(lmerTest)
+library(geepack)
+library(gee)
+theme_set(theme_classic(base_size = 16))
+CS_red <- "#dc1e34"
+CS_grey <- "#76777a"
+```
+
+## Package
+
+* **tidyverse**: Data manipulation and reading in data
+* **kableExtra**: Create scrollable HTML tables of data
+* **lme4**: Linear mixed models (subject-specific)
+* **lmerTest**: $p$-values for lme4
+* **geepack**: Linear mixed models (population-averaged)
+* **gee**: Linear mixed models (population-averaged)
+
+## Learning objectives
+
+* **Conduct** longitudinal analyses using linear mixed models
+* **Describe** differences between population-averaged and subject-specific models for longitudinal data
+
+## Data 
+
+* [Schizophrenia treatment effects over the course of 7 weeks](https://voices.uchicago.edu/hedeker/2021/07/22/lda/) from Don Hedeker
+* Outcome variable is Inpatient Multidimensional Psychiatric Scale (IMPS)
+* Text file (`SCHIZX1.txt`) 
+* n = 437 observations on 9 variables
+  * `id`: Participant ID variable
+  * `imps79`: Continuous measure of schizophrenia (1 to 7)
+  * `imps79b`: Binary measure of schizophrenia (3.5+)
+  * `imps79o`: Ordinal measure of schizophrenia (Cuts: 2.5+, 4.5+, 5.5+) 
+  * `int`: Intercept (for some other purpose) -- not used
+  * `tx`: Placebo (0) or treatment (1)
+  * `week`: Week of study (0, 1, 2, 3, 4, 5, 6) -- we'll only use 0, 1, 3, 6
+  * `sweek`: Additional copy of week variable -- not used
+  * `txswk`: Product of `tx` and `sweek` -- not used
+
+### Read in data
+
+* Read in data in text file using `read.table()`
+* Add column names for the variables using `colnames()`
+* Remove the variables we won't use (`int`, `sweek`, `txswk`)
+* Remove `week`s 2, 4, 5
+* Missing values are coded -9, so re-code those to R's `NA` value for missing
+
+```{r}
+schizx1 <- read.table("SCHIZX1.txt", quote="\"", comment.char="")
+colnames(schizx1) <- c("id", "imps79", "imps79b", "imps79o", 
+                       "int", "tx", "week", "sweek", "txswk")
+schizx1 <- schizx1 %>%
+    select(-c(int, sweek, txswk)) %>%
+    filter(week %in% c(0, 1, 3, 6))
+schizx1[schizx1 == -9] <- NA
+#head(schizx1, n = 30)
+```
+
+### Plot the data
+
+* Outcome vs time, all points, no connections
+
+```{r}
+set.seed(1)
+ggplot(data = schizx1, aes(x = week, y = imps79)) +
+    geom_jitter(alpha = 0.3, width = 0.2, color = "#76777a") + 
+    scale_y_continuous(breaks=seq(1,7,1)) +
+    theme(legend.position = "none")
+```
+
+* Regression line through all points: Population-averaged model
+
+```{r}
+set.seed(1)
+ggplot(data = schizx1, aes(x = week, y = imps79)) +
+    geom_jitter(alpha = 0.3, width = 0.2, color = "#76777a") + 
+    scale_y_continuous(breaks=seq(1,7,1)) +
+    theme(legend.position = "none") +
+  geom_line(method = "lm", se = FALSE, 
+            stat= "smooth",
+            linewidth = 1, color = "#dc1e34")
+```
+
+* Individual regression lines: Subject-specific model
+  * This is called a **spaghetti plot**
+
+```{r}
+set.seed(1)
+ggplot(data = schizx1, aes(x = week, y = imps79)) +
+    geom_jitter(alpha = 0.3, width = 0.2, color = "#76777a") + 
+    scale_y_continuous(breaks=seq(1,7,1)) +
+    theme(legend.position = "none") +
+  geom_line(aes(group = id), 
+            method = "lm", se = FALSE,
+            stat = "smooth",
+            linewidth = 1, color = "#dc1e34",
+            alpha = 0.1)
+```
+
+## Analyses
+
+* Outcome: `imps79` (continuous measure of schizophrenia (1 to 7))
+* Predictors: `week`, `tx`, `week*tx`
+  * `week` effect: Change over time for `tx` = 0 (placebo) group
+  * `tx` effect: Difference between `tx` groups when `week` = 0 (baseline)
+  * `week*tx` effect: Group difference in change over time
+
+### Population-averaged models
+
+* `geeglm()` function from **geepack**
+  * Model in `y ~ x` format
+  * `data`
+  * `id` variable identifies the unit (who has repeated measures?)
+  * `family`: normal (`gaussian`), logistic (`binomial`), etc.
+  * `corstr`: structure of working correlation matrix
+    * `unstructured`, `exchangeable`, `ar1`, `independence`
+
+#### Unstructured
+
+* Estimate all correlations across time points
+
+```{r}
+pa_m1_un <- geeglm(imps79 ~ 1 + week + tx + week*tx,
+                       data = schizx1,
+                       id = schizx1$id,
+                       family = gaussian(link = "identity"),
+                       corstr = "unstructured")
+
+summary(pa_m1_un)
+```
+
+* Working correlation matrix
+  * All off-diagonal elements given, denoted by row, column numbers
+
+$\begin{bmatrix} 1 & 0.226 & 0.178 & 0.156 \cr 0.226 & 1 & 0.725 & 0.486 \cr 0.178 & 0.725 & 1 & 0.807 \cr 0.156 & 0.486 & 0.807 & 1\end{bmatrix}$
+
+#### Compound symmetry or exchangeable
+
+* Same as repeated-measures ANOVA
+* All correlations are equal
+
+```{r}
+pa_m1_cs <- geeglm(imps79 ~ 1 + week + tx + week*tx,
+                       data = schizx1,
+                       id = schizx1$id,
+                       family = gaussian(link = "identity"),
+                       corstr = "exchangeable")
+
+summary(pa_m1_cs)
+```
+
+* Working correlation matrix
+  * Single value for all off-diagonal elements given
+
+$\begin{bmatrix} 1 & 0.422 & 0.422 & 0.422 \cr 0.422 & 1 & 0.422 & 0.422 \cr 0.422 & 0.422 & 1 & 0.422 \cr 0.422 & 0.422 & 0.422 & 1\end{bmatrix}$
+
+#### Auto-regressive 
+
+* Specifically, auto-regressive lag 1
+* Correlations decrease as they get further apart
+
+```{r}
+pa_m1_ar <- geeglm(imps79 ~ 1 + week + tx + week*tx,
+                       data = schizx1,
+                       id = schizx1$id,
+                       family = gaussian(link = "identity"),
+                       corstr = "ar1")
+
+summary(pa_m1_ar)
+```
+
+* Working correlation matrix
+  * Correlation between 1-lagged times given; other lags are raised to the power of their lag
+
+$\begin{bmatrix} 1 & \alpha & \alpha^2 & \alpha^3 \cr \alpha & 1 & \alpha & \alpha^2 \cr \alpha^2 & \alpha & 1 & \alpha \cr \alpha^3 & \alpha^2 & \alpha & 1\end{bmatrix} = \begin{bmatrix} 1 & 0.558 & 0.311 & 0.174 \cr 0.558 & 1 & 0.558 & 0.311 \cr 0.311 & 0.558 & 1 & 0.558 \cr 0.174 & 0.311 & 0.558 & 1\end{bmatrix}$
+
+#### Independence
+  
+* No correlations between time points
+
+```{r}
+pa_m1_in <- geeglm(imps79 ~ 1 + week + tx + week*tx,
+                       data = schizx1,
+                       id = schizx1$id,
+                       family = gaussian(link = "identity"),
+                       corstr = "independence")
+
+summary(pa_m1_in)
+```
+
+* Working correlation matrix
+  * No correlations between time points
+
+$\begin{bmatrix} 1 & 0 & 0 & 0 \cr 0 & 1 & 0 & 0 \cr 0 & 0 & 1 & 0 \cr 0 & 0 & 0 & 1\end{bmatrix}$
+
+#### Compare models
+
+* Use the QIC (Quasi-likelihood Information Criterion)
+  * Use the `QIC()` function in the **MuMIn** package
+  * (Confusingly, there is also a `QIC()` function in **geepack** but it works differently and gives different results)
+
+```{r}
+library(MuMIn)
+MuMIn::QIC(pa_m1_un)
+MuMIn::QIC(pa_m1_cs)
+MuMIn::QIC(pa_m1_ar)
+MuMIn::QIC(pa_m1_in)
+```
+
+* The model with unstructured working correlation matrix is best (lowest QIC)
+
+#### Summary
+
+```{r}
+summary(pa_m1_un)$coefficients
+```
+
+* Intercept: $b_0 = 5.249, s.e. = 0.0855, \chi^2 = 3769.43, p<.0001$
+  * At baseline (`week` = 0), individuals in the placebo group (`tx` = 0) have a predicted IMPS score of 5.249.
+* Effect of week: $b_1 = -0.139, s.e. = 0.0301, \chi^2 = 21.39, p<.0001$
+  * Individuals in the placebo group (`tx` = 0) **decrease** an average of 0.139 points **per week**.
+* Effect of tx: $b_2 = -0.167, s.e. = 0.0995, \chi^2 = 2.82, p = 0.0934$
+  * At baseline (`week` = 0), the *treatment* group (`tx` = 1) average is 0.167 points **lower** than the *placebo* group (`tx` = 0) average, *which is not significant*.
+* Effect of week*tx: $b_3 = -0.200, s.e. = 0.0340, \chi^2 = 34.72, p<.0001$
+  * The change over time for the *treatment* group (`tx` = 1) is 0.200 points **lower** than the change over time for the *placebo* group (`tx` = 0).
+* No interpretation for the working correlation matrix; it just informs the standard errors.
+
+### Subject-specific models
+
+* `lmer()` function from the **lme4** package
+  * Plus **lmerTest** to give p-values for coefficients
+  * Model in `y ~ x` format
+    * Plus: Random effects go at the end in parentheses
+    * `1` alone for random intercept only: People can vary in their intercepts (means)
+    * `1 + week` for random intercept and random slope: People can vary in their intercepts (means) as well as their slopes (change over time)
+    * `|id` tells it what the unit is: here, `id` identified the unit
+  * `data`
+  * `REML = "false"`: Don't use reduced maximum likelihood to estimate (i.e., use full maximum likelihood). This uses all information for all estimates.
+    * There are times to change this, but we're not going to get into it here
+
+#### Random intercepts only
+
+```{r}
+ss_m1_ri <- lmer(imps79 ~ 1 + week + tx + week*tx + (1|id), 
+              data = schizx1, 
+              REML = "false")
+
+summary(ss_m1_ri)
+```
+
+#### Random intercepts and slopes
+
+```{r}
+ss_m1_ris <- lmer(imps79 ~ 1 + week + tx + week*tx + (1 + week|id), 
+              data = schizx1, 
+              REML = "false")
+
+summary(ss_m1_ris)
+```
+
+#### Compare models
+
+* Use the AIC or BIC 
+
+```{r}
+AIC(ss_m1_ri)
+AIC(ss_m1_ris)
+BIC(ss_m1_ri)
+BIC(ss_m1_ris)
+```
+
+* The model with both random intercepts and slopes is best (lowest AIC and BIC)
+
+#### Summary
+
+```{r}
+summary(ss_m1_ris)$coefficients
+VarCorr(ss_m1_ris)
+```
+
+##### Fixed effects
+
+* **Intercept**: $b_0 = 5.243, s.e. = 0.0873, t(445.80) = 60.06, p<.0001$
+  * At baseline (`week` = 0), individuals in the placebo group (`tx` = 0) have a predicted IMPS score of 5.243.
+* **Effect of week**: $b_1 = -0.144, s.e. = 0.0284, t(357.91) = -5.06, p<.0001$
+  * Individuals in the placebo group (`tx` = 0) **decrease** an average of 0.144 points **per week**.
+* **Effect of tx**: $b_2 = -0.160, s.e. = 0.1004, t(443.11) = -1.59, p = 0.112$
+  * At baseline (`week` = 0), the *treatment* group (`tx` = 1) average is 0.160 points **lower** than the *placebo* group (`tx` = 0) average, *which is not significant*.
+* **Effect of week*tx**: $b_3 = -0.238, s.e. = 0.0321, t(351.38) = -7.40, p<.0001$
+  * The change over time for the *treatment* group (`tx` = 1) is 0.238 **lower** than the change over time for the *placebo* group (`tx` = 0).
+
+##### Random effects
+
+* We assume that intercepts and slopes are normally distributed around the fixed effect (average) value
+  * 95% of **individuals** will have slopes in $fixed\ effect \pm 1.96 * SD_{randomeffect}$
+  * This is not a confidence interval as with statistical inference and p-values, but they are often called **"random effects confidence intervals"**
+* **Random intercept**: Variance = 0.4075, SD = 0.638
+  * Placebo group: Intercept = 5.243
+    * 95% of *placebo* individual intercepts are between $5.243 - 1.96 * 0.638$ and $5.243 + 1.96 * 0.638$
+    * 95% of *placebo* individual intercepts are between [3.99, 6.49]
+  * Treatment group = 5.243 + -0.160 = 5.083
+    * 95% of *treatment* individual intercepts are between $5.083 - 1.96 * 0.638$ and $5.083 + 1.96 * 0.638$
+    * 95% of *treatment* individual intercepts are between [3.83, 6.33]
+* **Random slope**: Variance = 0.0288, SD = 0.170
+  * Placebo group: Slope = -0.144
+    * 95% of *placebo* individual slopes are between $-0.144 - 1.96 * 0.170$ and $-0.144 + 1.96 * 0.170$
+    * 95% of *placebo* individual slopes are between [-0.48, 0.19]
+  * Treatment group: Slope = -0.144 + -0.238 = -0.381
+    * 95% of *treatment* individual slopes are between $-0.381 - 1.96 * 0.170$ and $-0.381 + 1.96 * 0.170$
+    * 95% of *treatment* individual slopes are between [-0.71, -0.05]
+* **Random intercept-slope correlation** = 0.30
+  * Don't really interpret this
+  * Positive correlation means that individuals with *high intercepts* also have *high slopes* (and vice versa)
+  * Negative correlation means that individuals with *high intercepts* also have *low slopes* (and vice versa)
+
+### Compare PA and SS models
+
+* Same pattern of results
+  * Significant intercept, time coefficient, treatment * time interaction
+  * NS treatment coefficient
+  * Same general effects (see plot below)
+* Different interpretations
+  * PA: **For people**, there is a decrease in symptoms (ignoring the individual)
+    * Effect across **all people, all time points**, with standard errors adjusted
+  * SS: **For a person**, there is a decrease in symptoms 
+    * Effect estimated for **each person**, then averaged together
+
+```{r}
+set.seed(1)
+ggplot(data = schizx1, aes(x = week, y = imps79, group = tx)) +
+    geom_jitter(alpha = 0.3, width = 0.2, 
+                aes(color = as.factor(tx))) + 
+    scale_y_continuous(breaks=seq(1,7,1)) +
+  scale_color_discrete(label = c("Placebo", "Treatment"), palette = c(CS_grey, CS_red)) +
+  labs(color = "tx group") +
+  geom_abline(intercept = 5.2492153, slope = -0.1389836, 
+              color = CS_grey, linewidth = 2) +
+  geom_abline(intercept = 5.2492153 - 0.1669823, slope = -0.1389836 - 0.2003828, 
+              color = CS_red, linewidth = 2) + 
+  geom_abline(intercept = 5.24252, slope = -0.14372, 
+              color = CS_grey, linewidth = 2, linetype = "dashed") +
+  geom_abline(intercept = 5.24252 - 0.15990, slope = -0.14372 - 0.23772, 
+              color = CS_red, linewidth = 2, linetype = "dashed")
+```
+
+
+### Binary outcome
+
+#### Plot of data
+
+* Points are jittered both horizontally and vertically
+
+```{r}
+set.seed(1)
+ggplot(data = schizx1, aes(x = week, y = imps79b)) +
+    geom_jitter(width = 0.3, height = 0.1, alpha = 0.2, aes(color = as.factor(tx))) +
+    scale_y_continuous(breaks=seq(0,1,0.2)) +
+  scale_color_discrete(palette = c(CS_grey, CS_red)) +
+    theme(legend.position = "none")
+```
+
+#### Population-averaged model
+
+* `geeglm()` function from **geepack**
+  * Model in `y ~ x` format
+  * `data`
+  * `id` variable identifies the unit (who has repeated measures?)
+  * `family`: `binomial("logit")` for logistic regression (binary outcome)
+  * `corstr`: structure of working correlation matrix
+    * `unstructured`, `exchangeable`, `ar1`, `independence`
+
+```{r}
+pa_m1_un_bin <- geeglm(imps79b ~ 1 + week + tx + week*tx,
+                       data = schizx1,
+                       id = schizx1$id,
+                       family = binomial("logit"),
+                       corstr = "unstructured")
+
+summary(pa_m1_un_bin)
+```
+
+* Model: $logit(\hat{p}) = 3.0579 + -0.3317 * week + -0.5671 * tx + -0.1560 * week * tx$
+  * For placebo (`tx` = 0): $logit(\hat{p}) = 3.0579 + -0.3317 * week$
+  * For treatment (`tx` = 1): $logit(\hat{p}) = (3.0579 - 0.5671) + (-0.3317 + -0.1560) * week$
+
+##### Plot
+
+* `stat_function()` works similar to `stat_smooth()` or `geom_line()`, only it lets you specify a function (e.g., a specific regression line) to plot instead
+  * `fun = function(x)` followed by the function, where `x` stands in for whatever your actual x variable is in the plot (here, `week`)
+  * `n = 100` uses 100 points along the x range and interpolates between them
+  * Other options (like `color`, `lwd`, etc) are similar to `geom_line()`
+
+```{r}
+set.seed(1)
+ggplot(data = schizx1, aes(x = week, y = imps79b)) +
+  geom_jitter(width = 0.3, height = 0.1, alpha = 0.2, aes(color = as.factor(tx))) +
+  scale_y_continuous(breaks=seq(0,1,0.2)) +
+  stat_function(fun = function(x) exp(3.0579 + -0.3317*x)/(1+exp(3.0579 + -0.3317*x)), 
+                n = 100, color = CS_grey, lwd = 1) +
+  stat_function(fun = function(x) exp((3.0579 -0.5671) + (-0.3317 -0.1560)*x)/(1+exp((3.0579 -0.5671) + (-0.3317 -0.1560)*x)), 
+                n = 100, color = CS_red, lwd = 1) +
+  scale_color_discrete(palette = c(CS_grey, CS_red)) +
+  theme(legend.position = "none")
+```
+
+#### Subject-specific model
+
+* `glmer()` function from the **lme4** package
+  * Works very similar to `lmer()` from the same package
+  * Plus **lmerTest** to give p-values for coefficients
+  * Model in `y ~ x` format
+    * Plus: Random effects go at the end in parentheses
+    * `1` alone for random intercept only: People can vary in their intercepts (means)
+    * `1 + week` for random intercept and random slope: People can vary in their intercepts (means) as well as their slopes (change over time)
+    * `|id` tells it what the unit is: here, `id` identified the unit
+  * `data`
+  * `family = binomial(link = "logit")` for logistic regression
+
+::: {.callout-note}
+* This model uses random intercepts only: `(1|id)`
+  * The model with random slopes too (`(1 + week|id)`) does strange things...
+  * Check it out
+:::
+
+ 
+
+```{r}
+ss_m1_ris_bin <- glmer(imps79b ~ 1 + week + tx + week*tx + (1|id),
+                       data = schizx1,
+                       family = binomial(link = "logit"))
+
+summary(ss_m1_ris_bin)
+```
+
+* Model: $logit(\hat{p}) = 4.2442 + -0.4647 * week + -0.6268 * tx + -0.2816 * week * tx$
+  * For placebo (`tx` = 0): $logit(\hat{p}) = 4.2442 + -0.4647 * week$
+  * For treatment (`tx` = 1): $logit(\hat{p}) = (4.2442 - 0.6268) + (-0.4647 + -0.2816) * week$
+
+##### Plot
+
+```{r}
+set.seed(1)
+ggplot(data = schizx1, aes(x = week, y = imps79b)) +
+    geom_jitter(width = 0.3, height = 0.1, alpha = 0.2, aes(color = as.factor(tx))) +
+    scale_y_continuous(breaks=seq(0,1,0.2)) +
+    stat_function(fun = function(x) exp(4.2442 + -0.4647*x)/(1+exp(4.2442 + -0.467*x)), n = 100, color = CS_grey, lwd = 1, linetype = "dashed") +
+    stat_function(fun = function(x) exp((4.2442 - 0.6268) + (-0.4647 - 0.2816)*x)/(1+exp((4.2442 - 0.6268) + (-0.4647 - 0.2816)*x)), n = 100, color = CS_red, lwd = 1, linetype = "dashed") +
+    scale_color_discrete(palette = c(CS_grey, CS_red)) +
+    theme(legend.position = "none")
+```
+
+#### Combined plot
+
+* Solid lines are population-averaged, dashed lines are subject-specific
+
+```{r}
+set.seed(1)
+ggplot(data = schizx1, aes(x = week, y = imps79b)) +
+    geom_jitter(width = 0.3, height = 0.1, alpha = 0.2, aes(color = as.factor(tx))) +
+    scale_y_continuous(breaks=seq(0,1,0.2)) +
+    stat_function(fun = function(x) exp(3.0579 + -0.3317*x)/(1+exp(3.0579 + -0.3317*x)), n = 100, color = CS_grey, lwd = 1) +
+    stat_function(fun = function(x) exp((3.0579 -0.5671) + (-0.3317 -0.1560)*x)/(1+exp((3.0579 -0.5671) + (-0.3317 -0.1560)*x)), n = 100, color = CS_red, lwd = 1) +
+    stat_function(fun = function(x) exp(4.2442 + -0.4647*x)/(1+exp(4.2442 + -0.467*x)), n = 100, color = CS_grey, lwd = 1, linetype = "dashed") +
+    stat_function(fun = function(x) exp((4.2442 - 0.6268) + (-0.4647 - 0.2816)*x)/(1+exp((4.2442 - 0.6268) + (-0.4647 - 0.2816)*x)), n = 100, color = CS_red, lwd = 1, linetype = "dashed") +
+  scale_color_discrete(palette = c(CS_grey, CS_red)) +
+    theme(legend.position = "none")
+```

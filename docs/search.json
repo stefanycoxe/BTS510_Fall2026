@@ -2456,332 +2456,39 @@
     "text": "4 Manipulate some data\n\nFor each task, start with the original data, gap, and use appropriate functions (e.g., print(), head(), str(), glimpse()) to check that you have the data you were trying to get.\n\n\nKeep only observations from countries in Asia and Europe.\nCreate a new variable that is the ratio of life expectancy to GDP.\nCreate a new data frame with the mean GDP per capita for each continent.\nFind the country in the Americas with the largest population. What country was it and what year was it?\nKeep only data from Asia prior to 1975 and sort it according to population.\nHow many countries have a life expectancy greater than 80 in 2007?"
   },
   {
-    "objectID": "lab/BTS510-25-lab12.html",
-    "href": "lab/BTS510-25-lab12.html",
-    "title": "BTS 510 Lab 12",
+    "objectID": "lab/BTS510-25-lab13.html",
+    "href": "lab/BTS510-25-lab13.html",
+    "title": "BTS 510 Lab 13",
     "section": "",
     "text": "set.seed(12345)\nlibrary(tidyverse)\n\n── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──\n✔ dplyr     1.2.1     ✔ readr     2.2.0\n✔ forcats   1.0.1     ✔ stringr   1.6.0\n✔ ggplot2   4.0.4     ✔ tibble    3.3.1\n✔ lubridate 1.9.5     ✔ tidyr     1.3.2\n✔ purrr     1.2.2     \n── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──\n✖ dplyr::filter() masks stats::filter()\n✖ dplyr::lag()    masks stats::lag()\nℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors\n\nlibrary(Stat2Data)\ntheme_set(theme_classic(base_size = 16))"
   },
   {
-    "objectID": "lab/BTS510-25-lab12.html#learning-objectives",
-    "href": "lab/BTS510-25-lab12.html#learning-objectives",
-    "title": "BTS 510 Lab 12",
+    "objectID": "lab/BTS510-25-lab13.html#learning-objectives",
+    "href": "lab/BTS510-25-lab13.html#learning-objectives",
+    "title": "BTS 510 Lab 13",
     "section": "1 Learning objectives",
-    "text": "1 Learning objectives\n\nConduct Poisson regression for count outcomes\nInterpret results in terms of predicted counts\nDescribe when to use alternative models / specifications\n\nNegative binomial, inflated zeroes, offset, etc."
+    "text": "1 Learning objectives\n\nConduct analysis on time-to-event outcomes\n\nKaplan-Meier curve, proportional hazards regression\n\nDescribe issues related to time-to-event analysis\n\nCensoring, proportional hazards, time-varying predictors"
   },
   {
-    "objectID": "lab/BTS510-25-lab12.html#data",
-    "href": "lab/BTS510-25-lab12.html#data",
-    "title": "BTS 510 Lab 12",
+    "objectID": "lab/BTS510-25-lab13.html#data",
+    "href": "lab/BTS510-25-lab13.html#data",
+    "title": "BTS 510 Lab 13",
     "section": "2 Data",
-    "text": "2 Data\n\nRead in data from text file: jpapoisson.txt\n\n\ndat &lt;- read_table(\"jpapoisson.txt\",\n                  col_names = FALSE)\ncolnames(dat) &lt;- c(\"ID\", \"sensation\", \"sex\", \"alcohol\")\n\n\nn = 400 observations on 4 variables\n\nID: ID variable\nsensation: 1 to 7 scale of sensation seeking\nsex: 0 = female, 1 = male\nalcohol: count of number of alcoholic drinks consumed"
+    "text": "2 Data\n\ncancer dataset in survival package\nn = 228 observations on 10 variables\n\ninst: Institution code\ntime: Survival time in days\nstatus: censoring status 1=censored, 2=dead\nage: Age in years\nsex: Male=1 Female=2\nph.ecog: ECOG performance score as rated by the physician. 0=asymptomatic, 1= symptomatic but completely ambulatory, 2= in bed &lt;50% of the day, 3= in bed &gt; 50% of the day but not bedbound, 4 = bedbound\nph.karno: Karnofsky performance score (bad=0-good=100) rated by physician\npat.karno: Karnofsky performance score as rated by patient\nmeal.cal: Calories consumed at meals\nwt.loss: Weight loss in last six months (pounds)"
   },
   {
-    "objectID": "lab/BTS510-25-lab12.html#analysis",
-    "href": "lab/BTS510-25-lab12.html#analysis",
-    "title": "BTS 510 Lab 12",
+    "objectID": "lab/BTS510-25-lab13.html#analysis",
+    "href": "lab/BTS510-25-lab13.html#analysis",
+    "title": "BTS 510 Lab 13",
     "section": "3 Analysis",
-    "text": "3 Analysis\n\nExtend the analysis from the lecture\n\nsensation and sex predict alcohol\nBe sure to mean center sensation for interpretability"
+    "text": "3 Analysis\n\nLook more carefully at the last analysis from the lecture\n\nsex and age predict survival time (time and status)\n\nLoad packages and read in data\n\n\nlibrary(survival)\nlibrary(ggsurvfit)\ndata(cancer)\n\n\nLook at the model\n\n\ncox2 &lt;- coxph(Surv(time, status) ~ sex + age, data = cancer)\nsummary(cox2)\n\nCall:\ncoxph(formula = Surv(time, status) ~ sex + age, data = cancer)\n\n  n= 228, number of events= 165 \n\n         coef exp(coef)  se(coef)      z Pr(&gt;|z|)   \nsex -0.513219  0.598566  0.167458 -3.065  0.00218 **\nage  0.017045  1.017191  0.009223  1.848  0.06459 . \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\n    exp(coef) exp(-coef) lower .95 upper .95\nsex    0.5986     1.6707    0.4311    0.8311\nage    1.0172     0.9831    0.9990    1.0357\n\nConcordance= 0.603  (se = 0.025 )\nLikelihood ratio test= 14.12  on 2 df,   p=9e-04\nWald test            = 13.47  on 2 df,   p=0.001\nScore (logrank) test = 13.72  on 2 df,   p=0.001\n\n\n\nDoes the proportional hazards assumption hold for this model?\n\n\ncox.zph(cox2)\n\n       chisq df    p\nsex    2.608  1 0.11\nage    0.209  1 0.65\nGLOBAL 2.771  2 0.25\n\n\n\nage is continuous but let’s chop it up to look at this effect\n\ncut() divides the variable based on the breaks and then calls each category by the names in labels\n4 values in breaks = 3 categories because they’re the cut-points, so -Inf to 50, 50 to 70, 70 to Inf\n\n\n\nggplot(data = cancer, aes(x = age)) +\n  geom_histogram()\n\n`stat_bin()` using `bins = 30`. Pick better value `binwidth`.\n\n\n\n\n\n\n\n\ncancer &lt;- cancer %&gt;%\n  mutate(age_group = cut(age, \n                        breaks = c(-Inf, 50, 70, Inf),\n                        labels = c(1, 2, 3)))\nhead(cancer)\n\n  inst time status age sex ph.ecog ph.karno pat.karno meal.cal wt.loss\n1    3  306      2  74   1       1       90       100     1175      NA\n2    3  455      2  68   1       0       90        90     1225      15\n3    3 1010      1  56   1       0       90        90       NA      15\n4    5  210      2  57   1       1       90        60     1150      11\n5    1  883      2  60   1       0      100        90       NA       0\n6   12 1022      1  74   1       1       50        80      513       0\n  age_group\n1         3\n2         2\n3         2\n4         2\n5         2\n6         3\n\n\n\nKaplan-Meier curves for each effect (sex and age_group) separately\n\n\nsfit_sex &lt;- survfit(Surv(time, status) ~ sex, data = cancer)\nsfit_age &lt;- survfit(Surv(time, status) ~ age_group, data = cancer)\n\nggsurvfit(sfit_sex) +\n  add_confidence_interval() + add_risktable()\n\n\n\n\n\n\n\nggsurvfit(sfit_age) +\n  add_confidence_interval() + add_risktable()"
   },
   {
-    "objectID": "lab/BTS510-25-lab12.html#tasks",
-    "href": "lab/BTS510-25-lab12.html#tasks",
-    "title": "BTS 510 Lab 12",
+    "objectID": "lab/BTS510-25-lab13.html#tasks",
+    "href": "lab/BTS510-25-lab13.html#tasks",
+    "title": "BTS 510 Lab 13",
     "section": "4 Tasks",
-    "text": "4 Tasks\n\nModel 1: Poisson regression for alcohol ~ sensation + sex\nModel 2: Negative binomial for alcohol ~ sensation + sex\n\n\nHow can we compare models 1 and 2? Do that comparison. Which model is preferred?\nReport the full results of the preferred model.\n\n\nReport the R^2 for the model\nFor each coefficient (including intercept), report:\n\nRegression coefficient\nStandard error\nz statistic\np value\n\n\n\nCalculate predicted counts for alcohol for 6 predictor combinations:\n\n\nMale, low sensation seeking\nMale, mean sensation seeking\nMale, high sensation seeking\nFemale, low sensation seeking\nFemale, mean sensation seeking\nFemale, high sensation seeking\n\n\nReport the rate ratios for each predictor and their confidence intervals. Interpret the rate ratios in words.\nDescribe the overall findings for this model. Be statistically accurate but avoid jargon and technical terms as much as you can. Be sure to use the names of the variables studied (i.e., sensation seeking, sex, alcoholic drinks consumed) rather than X and Y."
-  },
-  {
-    "objectID": "lab/BTS510-25-lab12.html#bonus-task-are-there-excess-zeroes",
-    "href": "lab/BTS510-25-lab12.html#bonus-task-are-there-excess-zeroes",
-    "title": "BTS 510 Lab 12",
-    "section": "5 Bonus task: Are there excess zeroes?",
-    "text": "5 Bonus task: Are there excess zeroes?\n\nZero-inflated Poisson\n\ny ~ count_predictors | logistic_predictors\n\n\n\nlibrary(pscl)\nzip &lt;- zeroinfl(alcohol ~ sensationC + sex | sensationC + sex, \n                data = dat,\n                dist = \"poisson\")\nsummary(zip)\n\n\nZero-inflated negative binomial\n\ny ~ count_predictors | logistic_predictors\n\n\n\nlibrary(pscl)\nzinb &lt;- zeroinfl(alcohol ~ sensationC + sex | sensationC + sex, \n                 data = dat,\n                 dist = \"negbin\")\nsummary(zinb)\n\n\nHurdle Poisson\n\ny ~ count_predictors | logistic_predictors\n\n\n\nlibrary(pscl)\nhurdle_poi &lt;- hurdle(alcohol ~ sensationC + sex | sensationC + sex, \n                     data = dat, \n                     dist = \"poisson\")\nsummary(hurdle_poi)\n\n\nHurdle negative binomial\n\ny ~ count_predictors | logistic_predictors\n\n\n\nlibrary(pscl)\nhurdle_nb &lt;- hurdle(alcohol ~ sensationC + sex | sensationC + sex, \n                    data = dat, \n                    dist = \"negbin\")\nsummary(hurdle_nb)\n\n\nCompare using Vuong test and/or AIC and/or BIC\n\nThink about your comparisons\n\nIf there NOT overdispersion, does adding excess zeroes help?\n\nm1 vs zip\n\nIf there IS overdispersion already, does adding excess zeroes help?\n\nm2 vs zinb\n\nAnd so on…"
-  },
-  {
-    "objectID": "lab/BTS510-25-lab10.html",
-    "href": "lab/BTS510-25-lab10.html",
-    "title": "BTS 510 Lab 10",
-    "section": "",
-    "text": "set.seed(12345)\nlibrary(tidyverse)\n\n── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──\n✔ dplyr     1.2.1     ✔ readr     2.2.0\n✔ forcats   1.0.1     ✔ stringr   1.6.0\n✔ ggplot2   4.0.4     ✔ tibble    3.3.1\n✔ lubridate 1.9.5     ✔ tidyr     1.3.2\n✔ purrr     1.2.2     \n── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──\n✖ dplyr::filter() masks stats::filter()\n✖ dplyr::lag()    masks stats::lag()\nℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors\n\nlibrary(Stat2Data)\ntheme_set(theme_classic(base_size = 16))"
-  },
-  {
-    "objectID": "lab/BTS510-25-lab10.html#learning-objectives",
-    "href": "lab/BTS510-25-lab10.html#learning-objectives",
-    "title": "BTS 510 Lab 10",
-    "section": "1 Learning objectives",
-    "text": "1 Learning objectives\n\nRun models with interaction effects to assess conditional effects of predictors\nProbe interaction models to fully understand all effects"
-  },
-  {
-    "objectID": "lab/BTS510-25-lab10.html#data",
-    "href": "lab/BTS510-25-lab10.html#data",
-    "title": "BTS 510 Lab 10",
-    "section": "2 Data",
-    "text": "2 Data\n\nICU data from the Stat2Data package: n = 200\n\nID: Patient ID code\nSurvive: 1 = patient survived to discharge or 0 = patient died\nAge: Age (in years)\nAgeGroup: 1 = young (under 50), 2 = middle (50-69), 3 = old (70+)\nSex: 1 = female or 0 = male\nInfection: 1 = infection suspected or 0 = no infection\nSysBP: Systolic blood pressure (in mm of Hg)\nPulse: Heart rate (beats per minute)\nEmergency: 1 = emergency admission or 0 = elective admission"
-  },
-  {
-    "objectID": "lab/BTS510-25-lab10.html#analysis",
-    "href": "lab/BTS510-25-lab10.html#analysis",
-    "title": "BTS 510 Lab 10",
-    "section": "3 Analysis",
-    "text": "3 Analysis\n\nReplicate and extend the analysis from the lecture\n\nAge, Emergency, and their interaction predict Pulse\nBe sure to mean center Age for interpretability."
-  },
-  {
-    "objectID": "lab/BTS510-25-lab10.html#tasks",
-    "href": "lab/BTS510-25-lab10.html#tasks",
-    "title": "BTS 510 Lab 10",
-    "section": "4 Tasks",
-    "text": "4 Tasks\n\nModel 1: Pulse ~ Age + Emergency\nModel 2: Pulse ~ Age + Emergency + Age*Emergency\n\n\nConduct a likelihood ratio test to compare the models. Report the results. Which model is preferred?\nPlot the simple slopes with the data points. What is the general pattern of results?\nConduct simple slopes analysis and the Johnson-Neyman procedure. Report the findings, including test statistics, degrees of freedom, and p-values.\n\n\nIs the slope with respect to age significant for each group?\nFor which values of age are the emergency groups different in pulse rate?\n\n\nConduct outlier analysis for the model. Are there observations with extreme values on the predictors or predicted values? Are there observations that change the findings? Briefly report your findings.\nDescribe the overall findings for this model, including the analyses to probe the interaction. Be statistically accurate but avoid jargon and technical terms as much as you can. Be sure to use the names of the variables studied (i.e., pulse, age, emergency admission) rather than X and Y."
-  },
-  {
-    "objectID": "index.html",
-    "href": "index.html",
-    "title": "Home",
-    "section": "",
-    "text": "Welcome to the course website for BTS 510: Biostatistics for Fall 2026!\n\nYou can contact me at: stefany.coxe@csmc.edu\nWe will meet each Thursday from 10am to 11:30am in BTS classroom on the 7th floor of PDC\nAll course materials are available on Cedars-Sinai Canvas\nLinks to the syllabus, schedule, and other course materials are in the left menu\n\nFor each week, there are lecture notes, lecture videos, code files, and other materials for the course\nAll lecture videos (only) can be found here\n\n\n\n\n\n\n\n\nNote\n\n\n\n\nTo download html files (i.e., slides): Right click (or control click) and select “Save link as…”\nTo get code from lab files\n\nOpen the lab file\nAt the top of the page, in the upper right, there is a button that reads “&lt;/&gt; Code”\nClick on that and a window with the code that made this page will pop up\nClick on the little notepad icon in the upper right to copy the entire document\n\nSometimes this doesn’t work so just select and copy the text",
-    "crumbs": [
-      "Home"
-    ]
-  },
-  {
-    "objectID": "assignments/proposal.html",
-    "href": "assignments/proposal.html",
-    "title": "Final project: Part 2",
-    "section": "",
-    "text": "Assignment due by midnight on Sunday, November 1, 2026\n\nUpload your proposal to Canvas\n\nSubmit a ~2 page proposal (similar to a thesis or dissertation proposal, only much shorter and without all the boring literature review parts) for your project. This should:\n\nMotivate the project\n\nNot a literature review, but tell me why what you’re doing is interesting\n\nDescribe your dataset in some detail\n\nWhere the data came from\nSample size\nAny interventions, etc. that happened\nMost importantly: What variables you will be using\n\nDescribe several questions that you have that can be answered using linear (continuous outcome), logistic (binary outcome), Poisson (count outcome) regression, and/or survival analysis (time to event outcome). For example:\n\nDoes this predictor significantly predict the outcome? Which of these competing models produces the best fit?\nExplain how these models will answer your research questions. It’s ok if the research questions are fairly basic, but try to be as specific as you can about how the model will answer your question.\nI want you to run at least 3 different models, with some justification for each, and compare them. Some examples:\n\nMultiple predictors that you test in a hierarchical manner (i.e., first predictor 1, then predictor 1 and 2, then both predictors and their interaction)\nOne predictor that predicts several different outcomes (e.g., treatment / control variable predicts several outcomes)\nHomework 3 is a rough model for this. That is roughly the scope I’m looking for.\n\n\n\nProposals are not contracts: If you start working and realize that you can’t do what you proposed, that’s ok. Talk to me if you need some guidance on making changes or problems you encounter. I just want you to try to identify a dataset, variables, and questions early so you don’t scramble at the end of the semester."
-  },
-  {
-    "objectID": "assignments/proposal.html#proposal",
-    "href": "assignments/proposal.html#proposal",
-    "title": "Final project: Part 2",
-    "section": "",
-    "text": "Assignment due by midnight on Sunday, November 1, 2026\n\nUpload your proposal to Canvas\n\nSubmit a ~2 page proposal (similar to a thesis or dissertation proposal, only much shorter and without all the boring literature review parts) for your project. This should:\n\nMotivate the project\n\nNot a literature review, but tell me why what you’re doing is interesting\n\nDescribe your dataset in some detail\n\nWhere the data came from\nSample size\nAny interventions, etc. that happened\nMost importantly: What variables you will be using\n\nDescribe several questions that you have that can be answered using linear (continuous outcome), logistic (binary outcome), Poisson (count outcome) regression, and/or survival analysis (time to event outcome). For example:\n\nDoes this predictor significantly predict the outcome? Which of these competing models produces the best fit?\nExplain how these models will answer your research questions. It’s ok if the research questions are fairly basic, but try to be as specific as you can about how the model will answer your question.\nI want you to run at least 3 different models, with some justification for each, and compare them. Some examples:\n\nMultiple predictors that you test in a hierarchical manner (i.e., first predictor 1, then predictor 1 and 2, then both predictors and their interaction)\nOne predictor that predicts several different outcomes (e.g., treatment / control variable predicts several outcomes)\nHomework 3 is a rough model for this. That is roughly the scope I’m looking for.\n\n\n\nProposals are not contracts: If you start working and realize that you can’t do what you proposed, that’s ok. Talk to me if you need some guidance on making changes or problems you encounter. I just want you to try to identify a dataset, variables, and questions early so you don’t scramble at the end of the semester."
-  },
-  {
-    "objectID": "assignments/hw4.html",
-    "href": "assignments/hw4.html",
-    "title": "Homework 4",
-    "section": "",
-    "text": "Due Sunday, November 8 by end of day (midnight)\nComplete the assignment in a Quarto (.qmd) document and render it to HTML and PDF.\n\nUpload all three files (.qmd, .html, .pdf) to the assignment on Canvas.\n\nPlease write your response to each question. Don’t just print out your figure (though obviously also do that. Just make sure to also write / type your answer based on the figure.)"
-  },
-  {
-    "objectID": "assignments/hw4.html#linear-regression",
-    "href": "assignments/hw4.html#linear-regression",
-    "title": "Homework 4",
-    "section": "",
-    "text": "Due Sunday, November 8 by end of day (midnight)\nComplete the assignment in a Quarto (.qmd) document and render it to HTML and PDF.\n\nUpload all three files (.qmd, .html, .pdf) to the assignment on Canvas.\n\nPlease write your response to each question. Don’t just print out your figure (though obviously also do that. Just make sure to also write / type your answer based on the figure.)"
-  },
-  {
-    "objectID": "assignments/hw4.html#data",
-    "href": "assignments/hw4.html#data",
-    "title": "Homework 4",
-    "section": "Data",
-    "text": "Data\n\nbirthwt dataset from the MASS package\n\nA dataset with 189 observations on the following 10 variables.\n\nlow: indicator of birth weight less than 2.5 kg.\nage: mother’s age in years.\nlwt: mother’s weight in pounds at last menstrual period.\nrace: mother’s race (1 = white, 2 = black, 3 = other).\nsmoke: smoking status during pregnancy.\nptl: number of previous premature labours.\nht: history of hypertension.\nui: presence of uterine irritability.\nftv: number of physician visits during the first trimester.\nbwt: birth weight in grams."
-  },
-  {
-    "objectID": "assignments/hw4.html#research-question",
-    "href": "assignments/hw4.html#research-question",
-    "title": "Homework 4",
-    "section": "Research question",
-    "text": "Research question\n\nThere are several known risk factors for infant low birth weight (defined as less than 2.5 kg or 5.5 pounds). Multiple risk factors may exacerbate one another or cancel each other out.\nHow do mother’s age (age), mother’s smoking status (smoke), and their interaction predict infant birth weight (bwt)?"
-  },
-  {
-    "objectID": "assignments/hw4.html#tasks",
-    "href": "assignments/hw4.html#tasks",
-    "title": "Homework 4",
-    "section": "Tasks",
-    "text": "Tasks\n\nConduct a linear regression with mother’s age, mother’s smoking status, and their interaction predicting birth weight. (Be sure to center any continuous predictors to improve interpretability.)\nPlot the simple slopes with the data points.\nConduct simple slopes analysis and the Johnson-Neyman procedure. Report the findings, including test statistics, degrees of freedom, and p-values.\n\n\nIs the slope with respect to age significant for each group?\nFor which values of age are the smoking groups different in birth weight?\n\n\nConduct outlier analysis for the model. Are there observations with extreme values on the predictors or predicted values? Are there observations that change the findings? Briefly report your findings.\nDescribe the overall findings for this model, including the analyses to probe the interaction. Be statistically accurate but avoid jargon and technical terms as much as you can. Be sure to use the names of the variables studied (i.e., birth weight, age, smoking status) rather than X and Y."
-  },
-  {
-    "objectID": "assignments/hw2.html",
-    "href": "assignments/hw2.html",
-    "title": "Homework 2",
-    "section": "",
-    "text": "Due Sunday, October 4 by end of day (midnight)\nComplete the assignment in a Quarto (.qmd) document and render it to HTML and PDF.\n\nUpload all three files (.qmd, .html, .pdf) to the assignment on Canvas.\n\nPlease write your response to each question. Don’t just print out your figure (though obviously also do that. Just make sure to also write / type your answer based on the figure.)\n\n\n\n\n\n\n\nImportant\n\n\n\n\nRemember to include embed-resources: true in the html options. If you don’t, we won’t see any of your figures when you send the files. THIS IS SUPER IMPORTANT FOR THIS ASSIGNMENT!"
-  },
-  {
-    "objectID": "assignments/hw2.html#plots-and-more-plots",
-    "href": "assignments/hw2.html#plots-and-more-plots",
-    "title": "Homework 2",
-    "section": "",
-    "text": "Due Sunday, October 4 by end of day (midnight)\nComplete the assignment in a Quarto (.qmd) document and render it to HTML and PDF.\n\nUpload all three files (.qmd, .html, .pdf) to the assignment on Canvas.\n\nPlease write your response to each question. Don’t just print out your figure (though obviously also do that. Just make sure to also write / type your answer based on the figure.)\n\n\n\n\n\n\n\nImportant\n\n\n\n\nRemember to include embed-resources: true in the html options. If you don’t, we won’t see any of your figures when you send the files. THIS IS SUPER IMPORTANT FOR THIS ASSIGNMENT!"
-  },
-  {
-    "objectID": "assignments/hw2.html#data",
-    "href": "assignments/hw2.html#data",
-    "title": "Homework 2",
-    "section": "Data",
-    "text": "Data\n\nPulse dataset from the Stat2Data package\n\nA dataset with 232 observations on the following 7 variables.\n\nActive: Pulse rate (beats per minute) after exercise\nRest: Resting pulse rate (beats per minute)\nSmoke: 1=smoker or 0=nonsmoker\nSex: 1=female or 0=male\nExercise: Typical hours of exercise (per week)\nHgt: Height (in inches)\nWgt: Weight (in pounds)"
-  },
-  {
-    "objectID": "assignments/hw2.html#tasks",
-    "href": "assignments/hw2.html#tasks",
-    "title": "Homework 2",
-    "section": "Tasks",
-    "text": "Tasks\n\nPlot the distribution of resting pulse rate for smokers vs non-smokers. Use both a dotplot (with a good number of bins or bin width) and a box plot. You will make two plots. Which plot do you think best conveys the information and why?\nPlot the distribution of BMI using a histogram. You will need to calculate BMI from height and weight. Pick a good number of bins or bin width. Change the outline and fill colors on the histogram – your choice. Add vertical lines for the mean and median BMI. Make the two lines different colors – your choice. What are the mean and median of BMI? Is BMI skewed or symmetric? How can you tell?\nPlot the distribution of active pulse rate (Y) by hours of exercise (X). Use jittered points that have only been jittered horizontally. What do you notice about the distributions?\nPlot the relative numbers of male and female smokers and non-smokers using jittered points. Which group is largest? Which group is smallest?"
-  },
-  {
-    "objectID": "assignments/data.html",
-    "href": "assignments/data.html",
-    "title": "Final project: Part 1",
-    "section": "",
-    "text": "Assignment due by midnight on Sunday, September 27, 2026\n\nUpload your written description of the dataset (Part 2 below) to Canvas\n\n\n\nSelect a dataset to use for your project\n\n\nThis can be a dataset from your lab or a publicly available dataset\nThe dataset should include at least 5 variables\n\nThe variables can be continuous or categorical\n\nThe dataset should include at least 50 subjects (people, animals, etc.)\n\nIf you work in a subfield that typically has much smaller samples than this, send me an email so we can talk about it. You can run these models with smaller samples, but you’re more likely to have problems\n\n\n\nFor the assignment, briefly describe the dataset\n\n\nWhere did the dataset come from?\nHow many subjects are in the dataset?\nWhat are the variables? Continuous, categorical?\n\nWhat variable(s) are you interested in predicting (outcome)?\nWhat variables might be predictors of that variable?\nIt’s ok if you’re not sure. This can change.\n\nWhat is the study design? Randomized groups, observational?\nAny other design or study details that might be important, like repeated measures, clustering of units within higher levels (e.g., people in neighborhoods)"
-  },
-  {
-    "objectID": "assignments/data.html#dataset-selection",
-    "href": "assignments/data.html#dataset-selection",
-    "title": "Final project: Part 1",
-    "section": "",
-    "text": "Assignment due by midnight on Sunday, September 27, 2026\n\nUpload your written description of the dataset (Part 2 below) to Canvas\n\n\n\nSelect a dataset to use for your project\n\n\nThis can be a dataset from your lab or a publicly available dataset\nThe dataset should include at least 5 variables\n\nThe variables can be continuous or categorical\n\nThe dataset should include at least 50 subjects (people, animals, etc.)\n\nIf you work in a subfield that typically has much smaller samples than this, send me an email so we can talk about it. You can run these models with smaller samples, but you’re more likely to have problems\n\n\n\nFor the assignment, briefly describe the dataset\n\n\nWhere did the dataset come from?\nHow many subjects are in the dataset?\nWhat are the variables? Continuous, categorical?\n\nWhat variable(s) are you interested in predicting (outcome)?\nWhat variables might be predictors of that variable?\nIt’s ok if you’re not sure. This can change.\n\nWhat is the study design? Randomized groups, observational?\nAny other design or study details that might be important, like repeated measures, clustering of units within higher levels (e.g., people in neighborhoods)"
-  },
-  {
-    "objectID": "assignments/hw1.html",
-    "href": "assignments/hw1.html",
-    "title": "Homework 1",
-    "section": "",
-    "text": "Due Sunday, September 13, 2026 by end of day (midnight)\nComplete the assignment in a Quarto (.qmd) document and render it to HTML and PDF.\n\nUpload all three files (.qmd, .html, .pdf) to the assignment on Canvas.\n\nPlease write your response to each question. Don’t just print out your data frame (though you can also do that. And then write / type your answer based on that.)\nUse the gapminder dataset that we’ve been working with. You can read it in via the gapminder package or via the external files. Either way, show the code for reading in the data.\n\n\nWhat is the mean GDP (not GDP per capita) for each continent in 1977?\nHow many countries had a life expectancy greater than 80 in 2002?\nWhat was the population of Japan in 2007?\nWhat continent had the highest mean life expectancy in 2002?\nWhich country had the highest GDP per capita in 2007, among countries with a population of at least 20 million?"
-  },
-  {
-    "objectID": "assignments/hw1.html#quarto-r-markdown-and-manipulating-data",
-    "href": "assignments/hw1.html#quarto-r-markdown-and-manipulating-data",
-    "title": "Homework 1",
-    "section": "",
-    "text": "Due Sunday, September 13, 2026 by end of day (midnight)\nComplete the assignment in a Quarto (.qmd) document and render it to HTML and PDF.\n\nUpload all three files (.qmd, .html, .pdf) to the assignment on Canvas.\n\nPlease write your response to each question. Don’t just print out your data frame (though you can also do that. And then write / type your answer based on that.)\nUse the gapminder dataset that we’ve been working with. You can read it in via the gapminder package or via the external files. Either way, show the code for reading in the data.\n\n\nWhat is the mean GDP (not GDP per capita) for each continent in 1977?\nHow many countries had a life expectancy greater than 80 in 2002?\nWhat was the population of Japan in 2007?\nWhat continent had the highest mean life expectancy in 2002?\nWhich country had the highest GDP per capita in 2007, among countries with a population of at least 20 million?"
-  },
-  {
-    "objectID": "assignments/hw3.html",
-    "href": "assignments/hw3.html",
-    "title": "Homework 3",
-    "section": "",
-    "text": "Due Sunday, October 18 by end of day (midnight)\nComplete the assignment in a Quarto (.qmd) document and render it to HTML and PDF.\n\nUpload all three files (.qmd, .html, .pdf) to the assignment on Canvas.\n\nPlease write your response to each question. Don’t just print out your figure (though obviously also do that. Just make sure to also write / type your answer based on the figure.)"
-  },
-  {
-    "objectID": "assignments/hw3.html#linear-regression",
-    "href": "assignments/hw3.html#linear-regression",
-    "title": "Homework 3",
-    "section": "",
-    "text": "Due Sunday, October 18 by end of day (midnight)\nComplete the assignment in a Quarto (.qmd) document and render it to HTML and PDF.\n\nUpload all three files (.qmd, .html, .pdf) to the assignment on Canvas.\n\nPlease write your response to each question. Don’t just print out your figure (though obviously also do that. Just make sure to also write / type your answer based on the figure.)"
-  },
-  {
-    "objectID": "assignments/hw3.html#data",
-    "href": "assignments/hw3.html#data",
-    "title": "Homework 3",
-    "section": "Data",
-    "text": "Data\n\nPulse dataset from the Stat2Data package\n\nA dataset with 232 observations on the following 7 variables.\n\nActive: Pulse rate (beats per minute) after exercise\nRest: Resting pulse rate (beats per minute)\nSmoke: 1=smoker or 0=nonsmoker\nSex: 1=female or 0=male\nExercise: Typical hours of exercise (per week)\nHgt: Height (in inches)\nWgt: Weight (in pounds)"
-  },
-  {
-    "objectID": "assignments/hw3.html#research-question",
-    "href": "assignments/hw3.html#research-question",
-    "title": "Homework 3",
-    "section": "Research question",
-    "text": "Research question\nHow do patient sex and smoking status predict active pulse rate?"
-  },
-  {
-    "objectID": "assignments/hw3.html#tasks",
-    "href": "assignments/hw3.html#tasks",
-    "title": "Homework 3",
-    "section": "Tasks",
-    "text": "Tasks\n\nConduct three linear regression models to address the above research question.\n\n\nModel 1: Patient sex predicts active pulse rate\nModel 2: Patient smoking status predicts active pulse rate\nModel 3: Patient sex and smoking status predict active pulse rate\n\n\nWhich is the best model?\n\n\nUse the F-test for R^2_{change} and the AIC values to help you decide. Report the tests and values that you used to decide this.\n\n\nReport the results of the best model, including:\n\n\nIntercept value, test statistic, p-value, interpretation (in words)\nSlope value(s), test statistic(s), p-value(s), interpretation(s) (in words)\nR^2 value, test statistic, p-value, interpretation (in words)\n\n\nBased on model 3, what are the predicted active pulse rates for the 4 combinations of sex and smoking status? (i.e., female non-smoker, male non-smoker, female smoker, male smoker)\nUsing the predicted and residual values, assess whether the assumptions are met for model 3. Include the plots and describe your conclusions based on them.\nIn plain language, answer the research question: How do patient sex and smoking status predict active pulse rate? (This should not be lengthy – just a couple sentences.)"
-  },
-  {
-    "objectID": "assignments/hw5.html",
-    "href": "assignments/hw5.html",
-    "title": "Homework 5",
-    "section": "",
-    "text": "Due Sunday, November 22 by end of day (midnight)\nComplete the assignment in a Quarto (.qmd) document and render it to HTML and PDF.\n\nUpload all three files (.qmd, .html, .pdf) to the assignment on Canvas.\n\nPlease write your response to each question. Don’t just print out your figure (though obviously also do that. Just make sure to also write / type your answer based on the figure.)"
-  },
-  {
-    "objectID": "assignments/hw5.html#logistic-and-poisson-regression",
-    "href": "assignments/hw5.html#logistic-and-poisson-regression",
-    "title": "Homework 5",
-    "section": "",
-    "text": "Due Sunday, November 22 by end of day (midnight)\nComplete the assignment in a Quarto (.qmd) document and render it to HTML and PDF.\n\nUpload all three files (.qmd, .html, .pdf) to the assignment on Canvas.\n\nPlease write your response to each question. Don’t just print out your figure (though obviously also do that. Just make sure to also write / type your answer based on the figure.)"
-  },
-  {
-    "objectID": "assignments/hw5.html#data",
-    "href": "assignments/hw5.html#data",
-    "title": "Homework 5",
-    "section": "Data",
-    "text": "Data\n\nMedGPA dataset from the Stat2Data package\n\nA dataset with 55 observations on the following 11 variables.\n\nAccept: A=accepted to medical school or D=denied admission\nAcceptance: Indicator for Accept: 1=accepted or 0=denied\nSex: F=female or M=male\nBCPM: Bio/Chem/Physics/Math grade point average\nGPA: College grade point average\nVR: Verbal reasoning (subscore)\nPS: Physical sciences (subscore)\nWS: Writing sample (subcore)\nBS: Biological sciences (subscore)\nMCAT: Score on the MCAT exam (sum of CR+PS+WS+BS)\nApps: Number of medical schools applied to"
-  },
-  {
-    "objectID": "assignments/hw5.html#research-questions",
-    "href": "assignments/hw5.html#research-questions",
-    "title": "Homework 5",
-    "section": "Research questions",
-    "text": "Research questions\n\nHow do the 4 MCAT subscores (VR, PS, WS, and BS) predict whether a person is accepted into medical school (Acceptance)?\nHow do the 4 MCAT subscores (VR, PS, WS, and BS) predict how many medical schools a student applies to (Apps)?"
-  },
-  {
-    "objectID": "assignments/hw5.html#tasks",
-    "href": "assignments/hw5.html#tasks",
-    "title": "Homework 5",
-    "section": "Tasks",
-    "text": "Tasks\n\nConduct a logistic regression to address the first research question.\nReport the results of the model, including full statistical results for each coefficient and the R^2 for the model. Which subscores are significantly related to the outcome?\nFor significant predictors, what are the predicted probabilities of acceptance at the mean, -1 SD, and +1 SD (holding all other predictors constant)?\nConduct a negative binomial regression to address the second research question.\nReport the results of the model, including full statistical results for each coefficient, the overdispersion parameter, and the R^2 for the model. Which subscores are significantly related to the outcome? Was there overdispersion?\nFor significant predictors, what are the predicted number of applications at the mean, -1 SD, and +1 SD (holding all other predictors constant)?"
-  },
-  {
-    "objectID": "assignments.html",
-    "href": "assignments.html",
-    "title": "Assignments",
-    "section": "",
-    "text": "TipFinal Project\n\n\n\n\n\nBig picture: You will select a dataset, propose some research questions that can be answered using linear models (i.e., regression), write up the results, and present your findings to the class.\n\nThere will be 4 parts to the project throughout the semester\n\nDataset selection\nProposal\nPresentation\nFinal paper\n\n\n\n\n\n\n\n\nNotePart 1: Due September 27, 2026\n\n\n\n\n\n\nDataset selection\n\n\n\n\n\n\n\n\n\n\nNotePart 2: Due November 1, 2026\n\n\n\n\n\n\nProposal\n\n\n\n\n\n\n\n\n\n\nNotePart 3: Due December 17, 2026\n\n\n\n\n\n\nPresentation\n\n\n\n\n\n\n\n\n\n\nNotePart 4: Due December 20, 2026\n\n\n\n\n\n\nPaper\n\n\n\n\n\n\n\n\n\n\n\n\n\nTipHomework 1: Due September 13, 2026\n\n\n\n\n\n\nHomework 1\n\n\n\n\n\n\n\n\n\n\nTipHomework 2: Due October 4, 2026\n\n\n\n\n\n\nHomework 2\n\n\n\n\n\n\n\n\n\n\nTipHomework 3: Due October 18, 2026\n\n\n\n\n\n\nHomework 3\n\n\n\n\n\n\n\n\n\n\nTipHomework 4: Due November 8, 2026\n\n\n\n\n\n\nHomework 4\n\n\n\n\n\n\n\n\n\n\nTipHomework 5: Due November 22, 2026\n\n\n\n\n\n\nHomework 5",
-    "crumbs": [
-      "Assignments"
-    ]
-  },
-  {
-    "objectID": "lab/BTS510-25-lab1.html",
-    "href": "lab/BTS510-25-lab1.html",
-    "title": "BTS 510 Lab 1",
-    "section": "",
-    "text": "set.seed(12345)"
-  },
-  {
-    "objectID": "lab/BTS510-25-lab1.html#learning-objectives",
-    "href": "lab/BTS510-25-lab1.html#learning-objectives",
-    "title": "BTS 510 Lab 1",
-    "section": "1 Learning objectives",
-    "text": "1 Learning objectives\n\nStart using R and Rstudio\nStart using Quarto documents as a reproducible method to present analyses along with narrative text"
-  },
-  {
-    "objectID": "lab/BTS510-25-lab1.html#a-few-miscellaneous-things-about-r-and-quarto",
-    "href": "lab/BTS510-25-lab1.html#a-few-miscellaneous-things-about-r-and-quarto",
-    "title": "BTS 510 Lab 1",
-    "section": "2 A few miscellaneous things about R and Quarto",
-    "text": "2 A few miscellaneous things about R and Quarto\n\n2.1 About R\n\nR is case sensitive\n\nmean is not the same as Mean\nThe object b is not the same as the object B\n\nExtra returns don’t matter\n\nExtra spaces generally don’t matter either\nI often add extra spaces, tabs, and returns to make the code more readable\n\nThe assignment operator is &lt;-\n\n“Put whatever is on the right side in the object named on the left side”\n\nSometimes, equal isn’t equal\n\nIf you’re talking about assigning something to a value, you can use =\nIf you want to compare two values and make a decision based on it, you use ==\n\nThere isn’t a standard, widely-used naming convention for variables, so you should pick something and try to be consistent\n\nIn general, variable names must start with a letter – no numbers or special characters\nThere are some options for multi-word variable naming\n\nvariablename: Just smush it all together\nvariableName or VariableName: Camel case\nvariable_name or Variable_Name: Snake case\nvariable-name or Variable-Name: Kebab case\n\nIn general, make the variable names as short as possible while keeping each name unique\n\n\n\n\n2.2 About Quarto\n\nLook at the top of the Quarto file. The section with --- at the top and bottom. This is the YAML (pronounced “yam-ull”). It provides options for the overall document.\n\ntitle: is pretty obvious\nformat: tells R which output format to produce when you knit the document together\nThis is an html document, but you can specify different or multiple output formats, like both HTML and PDF\n\nThere are additional options that are specific to this format\nembed-resources: true (older version: self-contained: true) and self-contained-math: true make sure that any additional files that are created, like figures, are part of the HTML file. If I didn’t include this and sent you to the HTML file, the figures etc. would be missing.\nhtml-math-method: katex is an option about the equations and math text. It’s probably not necessary, but I include it anyway.\nnumber-sections: true and toc: true produce the table of contents on the right side of this page and number the sections and sub-sections (remember headings and organization?) to make it easier to navigate\ncode-tools: true adds the &lt;/&gt; Code button at the top that shows the code that made this page. You can copy the code (using the little “Copy to clipboard” icon in the upper right) and paste it right into R\ncode-block-bg: true and code-block-border-left: \"#31BAE9\" make the code chunks a little more noticeable – they blended into the background too much otherwise.\nThe YAML is one of the few places that spacing matters. Note how each sub-option is indented more than it’s over-option. If you don’t get this right, the file won’t run\nRead more about YAML options here\n\n\nYou can label each code chunk in the document\n\nThis is a very smart thing to do\n\nI don’t do it consistently :( but I’m trying\n\nIf you have an error, R will tell you which chunk has the problem\n\nIf the chunks are named, it will use the name so it’s easy to find\nIf they’re not named, it will tell you something like “Unnamed chunk 52”, which is way less helpful\n\nName your chunks with #| label: name-of-this-chunk\n\nSee the setup chunk above – that’s just its name, “setup”\n\n\nThere are other options for code chunks. Here are some useful ones\n\necho: true: Repeats the code in the output\nwarning: false: Suppress any warnings from R (not recommended)\neval: false: Don’t run this code, just print it (useful for teaching)\nFor any of these, you can swap from true to false or vice versa and get the opposite effect\nfig-cap: \"My figure caption is cool\": Adds a caption to the figure produced in that chunk – useful for accessibility\nMore info here and here\n\nYou may be used to running small chunks of code individually, even in a large file of R code\n\nQuarto (and markdown) are more about rendering the whole document into an external (html or pdf or doc) file\nClick the “Render” button at the top of the window to render\n\nDepending on the size of the file and what it needs to do, this can take a few minutes\nThe console shows a progress bar with percentage complete"
-  },
-  {
-    "objectID": "lab/BTS510-25-lab1.html#installing-packages",
-    "href": "lab/BTS510-25-lab1.html#installing-packages",
-    "title": "BTS 510 Lab 1",
-    "section": "3 Installing packages",
-    "text": "3 Installing packages\nYou must install a new package the first time you use it\n\n#install.packages(gapminder)\n\nYou only need to do this once. I have commented out this part of the code by putting # at the start of the line because I already have the package installed. If you try to install a package that is already installed, you will probably get an error.\n\n\n\n\n\n\nNote\n\n\n\nIn my own work, I usually install packages via the Rstudio graphical user interface (GUI). I’m doing it this way for pedagogical reasons.\n\n\nAlternatively, if you’re using Rstudio, you can quickly install packages in the “Packages” pane using the “Install” button, and exclude this code."
-  },
-  {
-    "objectID": "lab/BTS510-25-lab1.html#loading-packages",
-    "href": "lab/BTS510-25-lab1.html#loading-packages",
-    "title": "BTS 510 Lab 1",
-    "section": "4 Loading packages",
-    "text": "4 Loading packages\nYou must load or library() a package each time you use it. This means that you need to load it at the top of each markdown or quarto file you write.\n\nlibrary(gapminder)\n\nThis allows us to use the functions in these packages. If you’re loading multiple packages, just list each on it’s own line.\n\n\n\n\n\n\nNote\n\n\n\nIn my own work, I usually load all packages in the “setup” chunk at the top of the document. I’m doing it this way for pedagogical reasons.\n\n\nThe gapminder package is a data package. It provides a subset of the data available at gapminder.org. You may have heard about this data from Hans Rosling’s very famous TED talk."
-  },
-  {
-    "objectID": "lab/BTS510-25-lab1.html#reading-in-data",
-    "href": "lab/BTS510-25-lab1.html#reading-in-data",
-    "title": "BTS 510 Lab 1",
-    "section": "5 Reading in data",
-    "text": "5 Reading in data\n\n5.1 External data\nYou can read in data from almost any source.\n\nComma-separated values (CSV) file: Use read.csv() (built-in)\nExcel: Use read_excel() function from readxl package\nSAS, SPSS, Stata: Use the appropriate function from the haven package\nSAS, SPSS, S, Stata, Systat, Epi Info, Minitab: Use the appropriate function from the foreign package\n\nIf you’re using Rstudio, you can read in most types of data using “Import Dataset” in the “Environment” tab in the upper right pane.\nWe’ll focus on this more next week. You’ll almost always be using external data (not internal R data) in your own research, so this is really important.\n\n\n5.2 Data from a package\nSome packages contain data. We will use the gapminder dataset from the gapminder package. Another great source of dataset is the datasets package, which includes commonly used datasets such as iris and mtcars. (Note that if you want to use iris or mtcars, you’ll need to load it – it is installed with R by default, so you don’t need to install it.)\nTo load a dataset, use the data() function\n\ndata(gapminder)"
-  },
-  {
-    "objectID": "lab/BTS510-25-lab1.html#looking-at-your-data",
-    "href": "lab/BTS510-25-lab1.html#looking-at-your-data",
-    "title": "BTS 510 Lab 1",
-    "section": "6 Looking at your data",
-    "text": "6 Looking at your data\nThere are a number of functions to help you examine your data. You should always look at your data to make sure it was read in correctly.\n\n\n\n\n\n\nNote\n\n\n\nWhat should your data look like? If you’re doing a typical experimental study, the organization of your dataset should follow a pretty standard format:\n\nEach row is a unit of study (i.e., person, animal, petri dish)\nEach column is a variable\n\nThere are some deviations from this\n\nLongitudinal studies have multiple observations per unit and can be organized 2 different ways\n\nWide or multivariate format: Each repeated measure is a new variable (e.g., X1, X2, X3 for the X variable at 3 different time points)\nTall or stacked or univariate format: Each repeated measure is a new row, so each unit will have multiple rows of data (with an additional variable that indicates which time point is which)\n\nData from non-experiments is often structured differently or even unstructured\n\nWeb scraping\nData from devices or automated processes\nData from someone who doesn’t know what they’re doing…\n\n\n\n\n\n6.1 List the dataset\nIf you want to view the dataset, you can just name the dataset. (You can also print() the dataset for the same result.)\n\ngapminder\n\n# A tibble: 1,704 × 6\n   country     continent  year lifeExp      pop gdpPercap\n   &lt;fct&gt;       &lt;fct&gt;     &lt;int&gt;   &lt;dbl&gt;    &lt;int&gt;     &lt;dbl&gt;\n 1 Afghanistan Asia       1952    28.8  8425333      779.\n 2 Afghanistan Asia       1957    30.3  9240934      821.\n 3 Afghanistan Asia       1962    32.0 10267083      853.\n 4 Afghanistan Asia       1967    34.0 11537966      836.\n 5 Afghanistan Asia       1972    36.1 13079460      740.\n 6 Afghanistan Asia       1977    38.4 14880372      786.\n 7 Afghanistan Asia       1982    39.9 12881816      978.\n 8 Afghanistan Asia       1987    40.8 13867957      852.\n 9 Afghanistan Asia       1992    41.7 16317921      649.\n10 Afghanistan Asia       1997    41.8 22227415      635.\n# ℹ 1,694 more rows\n\n\n\n\n6.2 head() function\nThe head() function will show the head of the dataset. By default, this shows the first 6 rows of the dataset\n\nhead(gapminder)\n\n# A tibble: 6 × 6\n  country     continent  year lifeExp      pop gdpPercap\n  &lt;fct&gt;       &lt;fct&gt;     &lt;int&gt;   &lt;dbl&gt;    &lt;int&gt;     &lt;dbl&gt;\n1 Afghanistan Asia       1952    28.8  8425333      779.\n2 Afghanistan Asia       1957    30.3  9240934      821.\n3 Afghanistan Asia       1962    32.0 10267083      853.\n4 Afghanistan Asia       1967    34.0 11537966      836.\n5 Afghanistan Asia       1972    36.1 13079460      740.\n6 Afghanistan Asia       1977    38.4 14880372      786.\n\n\nYou can change the number of rows it shows using the n argument. Here, I’ve asked for the first 15 rows instead.\n\nhead(gapminder, n = 15)\n\n# A tibble: 15 × 6\n   country     continent  year lifeExp      pop gdpPercap\n   &lt;fct&gt;       &lt;fct&gt;     &lt;int&gt;   &lt;dbl&gt;    &lt;int&gt;     &lt;dbl&gt;\n 1 Afghanistan Asia       1952    28.8  8425333      779.\n 2 Afghanistan Asia       1957    30.3  9240934      821.\n 3 Afghanistan Asia       1962    32.0 10267083      853.\n 4 Afghanistan Asia       1967    34.0 11537966      836.\n 5 Afghanistan Asia       1972    36.1 13079460      740.\n 6 Afghanistan Asia       1977    38.4 14880372      786.\n 7 Afghanistan Asia       1982    39.9 12881816      978.\n 8 Afghanistan Asia       1987    40.8 13867957      852.\n 9 Afghanistan Asia       1992    41.7 16317921      649.\n10 Afghanistan Asia       1997    41.8 22227415      635.\n11 Afghanistan Asia       2002    42.1 25268405      727.\n12 Afghanistan Asia       2007    43.8 31889923      975.\n13 Albania     Europe     1952    55.2  1282697     1601.\n14 Albania     Europe     1957    59.3  1476505     1942.\n15 Albania     Europe     1962    64.8  1728137     2313.\n\n\n\n\n\n\n\n\nNote\n\n\n\nThere is also a tail() function that – guess what – prints the last 6 rows of the dataset. If you wanted to check the end for some reason.\n\n\n\n\n6.3 str() function\nThe str() function (“str” = “structure”) tells you about the structure of the dataset. It shows the number of rows and columns, and summarizes some basic info about each variable (like whether it’s a number or character variable and the possible values).\n\n#|label: str\nstr(gapminder)\n\ntibble [1,704 × 6] (S3: tbl_df/tbl/data.frame)\n $ country  : Factor w/ 142 levels \"Afghanistan\",..: 1 1 1 1 1 1 1 1 1 1 ...\n $ continent: Factor w/ 5 levels \"Africa\",\"Americas\",..: 3 3 3 3 3 3 3 3 3 3 ...\n $ year     : int [1:1704] 1952 1957 1962 1967 1972 1977 1982 1987 1992 1997 ...\n $ lifeExp  : num [1:1704] 28.8 30.3 32 34 36.1 ...\n $ pop      : int [1:1704] 8425333 9240934 10267083 11537966 13079460 14880372 12881816 13867957 16317921 22227415 ...\n $ gdpPercap: num [1:1704] 779 821 853 836 740 ...\n\n\n\n\n6.4 glimpse() function\nThe glimpse() function is in the dplyr package in the tidyverse. We’re going to talk about dplyr more next week, but I wanted to include this function here. This function shows you the number of rows and columns in the dataset. It also flips your dataset so that the variables are rows and prints the dataset out.\n\nlibrary(tidyverse)\n\n── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──\n✔ dplyr     1.2.1     ✔ readr     2.2.0\n✔ forcats   1.0.1     ✔ stringr   1.6.0\n✔ ggplot2   4.0.4     ✔ tibble    3.3.1\n✔ lubridate 1.9.5     ✔ tidyr     1.3.2\n✔ purrr     1.2.2     \n── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──\n✖ dplyr::filter() masks stats::filter()\n✖ dplyr::lag()    masks stats::lag()\nℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors\n\nglimpse(gapminder)\n\nRows: 1,704\nColumns: 6\n$ country   &lt;fct&gt; \"Afghanistan\", \"Afghanistan\", \"Afghanistan\", \"Afghanistan\", …\n$ continent &lt;fct&gt; Asia, Asia, Asia, Asia, Asia, Asia, Asia, Asia, Asia, Asia, …\n$ year      &lt;int&gt; 1952, 1957, 1962, 1967, 1972, 1977, 1982, 1987, 1992, 1997, …\n$ lifeExp   &lt;dbl&gt; 28.801, 30.332, 31.997, 34.020, 36.088, 38.438, 39.854, 40.8…\n$ pop       &lt;int&gt; 8425333, 9240934, 10267083, 11537966, 13079460, 14880372, 12…\n$ gdpPercap &lt;dbl&gt; 779.4453, 820.8530, 853.1007, 836.1971, 739.9811, 786.1134, …\n\n\n\n\n\n\n\n\nNote\n\n\n\nDon’t worry about all those warnings that show up about tidyverse and such after library(tidyverse). That’s normal."
-  },
-  {
-    "objectID": "lab/BTS510-25-lab1.html#activities",
-    "href": "lab/BTS510-25-lab1.html#activities",
-    "title": "BTS 510 Lab 1",
-    "section": "7 Activities",
-    "text": "7 Activities\nClick on the &lt;/&gt; Code button at the top of the screen, select and copy the text into a new quarto (.qmd) file in Rstudio, and complete these tasks.\n\nRender / knit the file together into an HTML file.\nRender / knit the file together into a PDF file. You’ll need to install the tinytex package for this to work (or have LaTeX installed on your computer).\nHow many rows are in the gapminder dataset? Where did you find that out?\nHow many columns are in the gapminder dataset? Where did you find that out?\nHow many countries are represented in the gapminder dataset? Where did you find that out?\nThe gapminder dataset is longitudinal. Is it organized as tall or wide?"
+    "text": "4 Tasks\n\nSelect another predictor in the dataset\nRun a Cox regression model with that predictor\n\nReport hazard ratios and their confidence intervals\n\nInterpret the effects\n\nIs the proportional hazards assumption satisfied?\n\nIf not, what are some time-varying covariates you might include?\n\n\nPrint Kaplan-Meier curves for the predictor\n\nIf it’s continuous, chop it up in some way that makes sense to you\nDescribe what’s going on in the plot"
   },
   {
     "objectID": "lab/BTS510-25-lab11.html",
@@ -2840,39 +2547,395 @@
     "text": "7 Tasks\n\nModel 1: Survive ~ Age\nModel 2: Survive ~ Age + Emergency\n\n\nConduct a likelihood ratio test to compare the models. Report the results. Which model is preferred?\nReport the full results of the preferred model. This is similar to linear regression. For each coefficient (including intercept), report:\n\n\nRegression coefficient\nStandard error\nz statistic (note that there aren’t degrees of freedom for z tests)\np value\n\n\nCalculate predicted probabilities for 6 predictor combinations:\n\n\nEmergency admit, 20 years younger than mean\nEmergency admit, mean age\nEmergency admit, 20 years older than mean\nNon-emergency admit, 20 years younger than mean\nNon-emergency admit, mean age\nNon-emergency admit, 20 years older than mean\n\n\nReport the odds ratios for each predictor and their confidence intervals. Interpret the odds ratios in words.\nDescribe the overall findings for this model. Be statistically accurate but avoid jargon and technical terms as much as you can. Be sure to use the names of the variables studied (i.e., survival, age, emergency admission) rather than X and Y."
   },
   {
-    "objectID": "lab/BTS510-25-lab13.html",
-    "href": "lab/BTS510-25-lab13.html",
-    "title": "BTS 510 Lab 13",
+    "objectID": "lab/BTS510-25-lab1.html",
+    "href": "lab/BTS510-25-lab1.html",
+    "title": "BTS 510 Lab 1",
+    "section": "",
+    "text": "set.seed(12345)"
+  },
+  {
+    "objectID": "lab/BTS510-25-lab1.html#learning-objectives",
+    "href": "lab/BTS510-25-lab1.html#learning-objectives",
+    "title": "BTS 510 Lab 1",
+    "section": "1 Learning objectives",
+    "text": "1 Learning objectives\n\nStart using R and Rstudio\nStart using Quarto documents as a reproducible method to present analyses along with narrative text"
+  },
+  {
+    "objectID": "lab/BTS510-25-lab1.html#a-few-miscellaneous-things-about-r-and-quarto",
+    "href": "lab/BTS510-25-lab1.html#a-few-miscellaneous-things-about-r-and-quarto",
+    "title": "BTS 510 Lab 1",
+    "section": "2 A few miscellaneous things about R and Quarto",
+    "text": "2 A few miscellaneous things about R and Quarto\n\n2.1 About R\n\nR is case sensitive\n\nmean is not the same as Mean\nThe object b is not the same as the object B\n\nExtra returns don’t matter\n\nExtra spaces generally don’t matter either\nI often add extra spaces, tabs, and returns to make the code more readable\n\nThe assignment operator is &lt;-\n\n“Put whatever is on the right side in the object named on the left side”\n\nSometimes, equal isn’t equal\n\nIf you’re talking about assigning something to a value, you can use =\nIf you want to compare two values and make a decision based on it, you use ==\n\nThere isn’t a standard, widely-used naming convention for variables, so you should pick something and try to be consistent\n\nIn general, variable names must start with a letter – no numbers or special characters\nThere are some options for multi-word variable naming\n\nvariablename: Just smush it all together\nvariableName or VariableName: Camel case\nvariable_name or Variable_Name: Snake case\nvariable-name or Variable-Name: Kebab case\n\nIn general, make the variable names as short as possible while keeping each name unique\n\n\n\n\n2.2 About Quarto\n\nLook at the top of the Quarto file. The section with --- at the top and bottom. This is the YAML (pronounced “yam-ull”). It provides options for the overall document.\n\ntitle: is pretty obvious\nformat: tells R which output format to produce when you knit the document together\nThis is an html document, but you can specify different or multiple output formats, like both HTML and PDF\n\nThere are additional options that are specific to this format\nembed-resources: true (older version: self-contained: true) and self-contained-math: true make sure that any additional files that are created, like figures, are part of the HTML file. If I didn’t include this and sent you to the HTML file, the figures etc. would be missing.\nhtml-math-method: katex is an option about the equations and math text. It’s probably not necessary, but I include it anyway.\nnumber-sections: true and toc: true produce the table of contents on the right side of this page and number the sections and sub-sections (remember headings and organization?) to make it easier to navigate\ncode-tools: true adds the &lt;/&gt; Code button at the top that shows the code that made this page. You can copy the code (using the little “Copy to clipboard” icon in the upper right) and paste it right into R\ncode-block-bg: true and code-block-border-left: \"#31BAE9\" make the code chunks a little more noticeable – they blended into the background too much otherwise.\nThe YAML is one of the few places that spacing matters. Note how each sub-option is indented more than it’s over-option. If you don’t get this right, the file won’t run\nRead more about YAML options here\n\n\nYou can label each code chunk in the document\n\nThis is a very smart thing to do\n\nI don’t do it consistently :( but I’m trying\n\nIf you have an error, R will tell you which chunk has the problem\n\nIf the chunks are named, it will use the name so it’s easy to find\nIf they’re not named, it will tell you something like “Unnamed chunk 52”, which is way less helpful\n\nName your chunks with #| label: name-of-this-chunk\n\nSee the setup chunk above – that’s just its name, “setup”\n\n\nThere are other options for code chunks. Here are some useful ones\n\necho: true: Repeats the code in the output\nwarning: false: Suppress any warnings from R (not recommended)\neval: false: Don’t run this code, just print it (useful for teaching)\nFor any of these, you can swap from true to false or vice versa and get the opposite effect\nfig-cap: \"My figure caption is cool\": Adds a caption to the figure produced in that chunk – useful for accessibility\nMore info here and here\n\nYou may be used to running small chunks of code individually, even in a large file of R code\n\nQuarto (and markdown) are more about rendering the whole document into an external (html or pdf or doc) file\nClick the “Render” button at the top of the window to render\n\nDepending on the size of the file and what it needs to do, this can take a few minutes\nThe console shows a progress bar with percentage complete"
+  },
+  {
+    "objectID": "lab/BTS510-25-lab1.html#installing-packages",
+    "href": "lab/BTS510-25-lab1.html#installing-packages",
+    "title": "BTS 510 Lab 1",
+    "section": "3 Installing packages",
+    "text": "3 Installing packages\nYou must install a new package the first time you use it\n\n#install.packages(gapminder)\n\nYou only need to do this once. I have commented out this part of the code by putting # at the start of the line because I already have the package installed. If you try to install a package that is already installed, you will probably get an error.\n\n\n\n\n\n\nNote\n\n\n\nIn my own work, I usually install packages via the Rstudio graphical user interface (GUI). I’m doing it this way for pedagogical reasons.\n\n\nAlternatively, if you’re using Rstudio, you can quickly install packages in the “Packages” pane using the “Install” button, and exclude this code."
+  },
+  {
+    "objectID": "lab/BTS510-25-lab1.html#loading-packages",
+    "href": "lab/BTS510-25-lab1.html#loading-packages",
+    "title": "BTS 510 Lab 1",
+    "section": "4 Loading packages",
+    "text": "4 Loading packages\nYou must load or library() a package each time you use it. This means that you need to load it at the top of each markdown or quarto file you write.\n\nlibrary(gapminder)\n\nThis allows us to use the functions in these packages. If you’re loading multiple packages, just list each on it’s own line.\n\n\n\n\n\n\nNote\n\n\n\nIn my own work, I usually load all packages in the “setup” chunk at the top of the document. I’m doing it this way for pedagogical reasons.\n\n\nThe gapminder package is a data package. It provides a subset of the data available at gapminder.org. You may have heard about this data from Hans Rosling’s very famous TED talk."
+  },
+  {
+    "objectID": "lab/BTS510-25-lab1.html#reading-in-data",
+    "href": "lab/BTS510-25-lab1.html#reading-in-data",
+    "title": "BTS 510 Lab 1",
+    "section": "5 Reading in data",
+    "text": "5 Reading in data\n\n5.1 External data\nYou can read in data from almost any source.\n\nComma-separated values (CSV) file: Use read.csv() (built-in)\nExcel: Use read_excel() function from readxl package\nSAS, SPSS, Stata: Use the appropriate function from the haven package\nSAS, SPSS, S, Stata, Systat, Epi Info, Minitab: Use the appropriate function from the foreign package\n\nIf you’re using Rstudio, you can read in most types of data using “Import Dataset” in the “Environment” tab in the upper right pane.\nWe’ll focus on this more next week. You’ll almost always be using external data (not internal R data) in your own research, so this is really important.\n\n\n5.2 Data from a package\nSome packages contain data. We will use the gapminder dataset from the gapminder package. Another great source of dataset is the datasets package, which includes commonly used datasets such as iris and mtcars. (Note that if you want to use iris or mtcars, you’ll need to load it – it is installed with R by default, so you don’t need to install it.)\nTo load a dataset, use the data() function\n\ndata(gapminder)"
+  },
+  {
+    "objectID": "lab/BTS510-25-lab1.html#looking-at-your-data",
+    "href": "lab/BTS510-25-lab1.html#looking-at-your-data",
+    "title": "BTS 510 Lab 1",
+    "section": "6 Looking at your data",
+    "text": "6 Looking at your data\nThere are a number of functions to help you examine your data. You should always look at your data to make sure it was read in correctly.\n\n\n\n\n\n\nNote\n\n\n\nWhat should your data look like? If you’re doing a typical experimental study, the organization of your dataset should follow a pretty standard format:\n\nEach row is a unit of study (i.e., person, animal, petri dish)\nEach column is a variable\n\nThere are some deviations from this\n\nLongitudinal studies have multiple observations per unit and can be organized 2 different ways\n\nWide or multivariate format: Each repeated measure is a new variable (e.g., X1, X2, X3 for the X variable at 3 different time points)\nTall or stacked or univariate format: Each repeated measure is a new row, so each unit will have multiple rows of data (with an additional variable that indicates which time point is which)\n\nData from non-experiments is often structured differently or even unstructured\n\nWeb scraping\nData from devices or automated processes\nData from someone who doesn’t know what they’re doing…\n\n\n\n\n\n6.1 List the dataset\nIf you want to view the dataset, you can just name the dataset. (You can also print() the dataset for the same result.)\n\ngapminder\n\n# A tibble: 1,704 × 6\n   country     continent  year lifeExp      pop gdpPercap\n   &lt;fct&gt;       &lt;fct&gt;     &lt;int&gt;   &lt;dbl&gt;    &lt;int&gt;     &lt;dbl&gt;\n 1 Afghanistan Asia       1952    28.8  8425333      779.\n 2 Afghanistan Asia       1957    30.3  9240934      821.\n 3 Afghanistan Asia       1962    32.0 10267083      853.\n 4 Afghanistan Asia       1967    34.0 11537966      836.\n 5 Afghanistan Asia       1972    36.1 13079460      740.\n 6 Afghanistan Asia       1977    38.4 14880372      786.\n 7 Afghanistan Asia       1982    39.9 12881816      978.\n 8 Afghanistan Asia       1987    40.8 13867957      852.\n 9 Afghanistan Asia       1992    41.7 16317921      649.\n10 Afghanistan Asia       1997    41.8 22227415      635.\n# ℹ 1,694 more rows\n\n\n\n\n6.2 head() function\nThe head() function will show the head of the dataset. By default, this shows the first 6 rows of the dataset\n\nhead(gapminder)\n\n# A tibble: 6 × 6\n  country     continent  year lifeExp      pop gdpPercap\n  &lt;fct&gt;       &lt;fct&gt;     &lt;int&gt;   &lt;dbl&gt;    &lt;int&gt;     &lt;dbl&gt;\n1 Afghanistan Asia       1952    28.8  8425333      779.\n2 Afghanistan Asia       1957    30.3  9240934      821.\n3 Afghanistan Asia       1962    32.0 10267083      853.\n4 Afghanistan Asia       1967    34.0 11537966      836.\n5 Afghanistan Asia       1972    36.1 13079460      740.\n6 Afghanistan Asia       1977    38.4 14880372      786.\n\n\nYou can change the number of rows it shows using the n argument. Here, I’ve asked for the first 15 rows instead.\n\nhead(gapminder, n = 15)\n\n# A tibble: 15 × 6\n   country     continent  year lifeExp      pop gdpPercap\n   &lt;fct&gt;       &lt;fct&gt;     &lt;int&gt;   &lt;dbl&gt;    &lt;int&gt;     &lt;dbl&gt;\n 1 Afghanistan Asia       1952    28.8  8425333      779.\n 2 Afghanistan Asia       1957    30.3  9240934      821.\n 3 Afghanistan Asia       1962    32.0 10267083      853.\n 4 Afghanistan Asia       1967    34.0 11537966      836.\n 5 Afghanistan Asia       1972    36.1 13079460      740.\n 6 Afghanistan Asia       1977    38.4 14880372      786.\n 7 Afghanistan Asia       1982    39.9 12881816      978.\n 8 Afghanistan Asia       1987    40.8 13867957      852.\n 9 Afghanistan Asia       1992    41.7 16317921      649.\n10 Afghanistan Asia       1997    41.8 22227415      635.\n11 Afghanistan Asia       2002    42.1 25268405      727.\n12 Afghanistan Asia       2007    43.8 31889923      975.\n13 Albania     Europe     1952    55.2  1282697     1601.\n14 Albania     Europe     1957    59.3  1476505     1942.\n15 Albania     Europe     1962    64.8  1728137     2313.\n\n\n\n\n\n\n\n\nNote\n\n\n\nThere is also a tail() function that – guess what – prints the last 6 rows of the dataset. If you wanted to check the end for some reason.\n\n\n\n\n6.3 str() function\nThe str() function (“str” = “structure”) tells you about the structure of the dataset. It shows the number of rows and columns, and summarizes some basic info about each variable (like whether it’s a number or character variable and the possible values).\n\n#|label: str\nstr(gapminder)\n\ntibble [1,704 × 6] (S3: tbl_df/tbl/data.frame)\n $ country  : Factor w/ 142 levels \"Afghanistan\",..: 1 1 1 1 1 1 1 1 1 1 ...\n $ continent: Factor w/ 5 levels \"Africa\",\"Americas\",..: 3 3 3 3 3 3 3 3 3 3 ...\n $ year     : int [1:1704] 1952 1957 1962 1967 1972 1977 1982 1987 1992 1997 ...\n $ lifeExp  : num [1:1704] 28.8 30.3 32 34 36.1 ...\n $ pop      : int [1:1704] 8425333 9240934 10267083 11537966 13079460 14880372 12881816 13867957 16317921 22227415 ...\n $ gdpPercap: num [1:1704] 779 821 853 836 740 ...\n\n\n\n\n6.4 glimpse() function\nThe glimpse() function is in the dplyr package in the tidyverse. We’re going to talk about dplyr more next week, but I wanted to include this function here. This function shows you the number of rows and columns in the dataset. It also flips your dataset so that the variables are rows and prints the dataset out.\n\nlibrary(tidyverse)\n\n── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──\n✔ dplyr     1.2.1     ✔ readr     2.2.0\n✔ forcats   1.0.1     ✔ stringr   1.6.0\n✔ ggplot2   4.0.4     ✔ tibble    3.3.1\n✔ lubridate 1.9.5     ✔ tidyr     1.3.2\n✔ purrr     1.2.2     \n── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──\n✖ dplyr::filter() masks stats::filter()\n✖ dplyr::lag()    masks stats::lag()\nℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors\n\nglimpse(gapminder)\n\nRows: 1,704\nColumns: 6\n$ country   &lt;fct&gt; \"Afghanistan\", \"Afghanistan\", \"Afghanistan\", \"Afghanistan\", …\n$ continent &lt;fct&gt; Asia, Asia, Asia, Asia, Asia, Asia, Asia, Asia, Asia, Asia, …\n$ year      &lt;int&gt; 1952, 1957, 1962, 1967, 1972, 1977, 1982, 1987, 1992, 1997, …\n$ lifeExp   &lt;dbl&gt; 28.801, 30.332, 31.997, 34.020, 36.088, 38.438, 39.854, 40.8…\n$ pop       &lt;int&gt; 8425333, 9240934, 10267083, 11537966, 13079460, 14880372, 12…\n$ gdpPercap &lt;dbl&gt; 779.4453, 820.8530, 853.1007, 836.1971, 739.9811, 786.1134, …\n\n\n\n\n\n\n\n\nNote\n\n\n\nDon’t worry about all those warnings that show up about tidyverse and such after library(tidyverse). That’s normal."
+  },
+  {
+    "objectID": "lab/BTS510-25-lab1.html#activities",
+    "href": "lab/BTS510-25-lab1.html#activities",
+    "title": "BTS 510 Lab 1",
+    "section": "7 Activities",
+    "text": "7 Activities\nClick on the &lt;/&gt; Code button at the top of the screen, select and copy the text into a new quarto (.qmd) file in Rstudio, and complete these tasks.\n\nRender / knit the file together into an HTML file.\nRender / knit the file together into a PDF file. You’ll need to install the tinytex package for this to work (or have LaTeX installed on your computer).\nHow many rows are in the gapminder dataset? Where did you find that out?\nHow many columns are in the gapminder dataset? Where did you find that out?\nHow many countries are represented in the gapminder dataset? Where did you find that out?\nThe gapminder dataset is longitudinal. Is it organized as tall or wide?"
+  },
+  {
+    "objectID": "assignments.html",
+    "href": "assignments.html",
+    "title": "Assignments",
+    "section": "",
+    "text": "TipFinal Project\n\n\n\n\n\nBig picture: You will select a dataset, propose some research questions that can be answered using linear models (i.e., regression), write up the results, and present your findings to the class.\n\nThere will be 4 parts to the project throughout the semester\n\nDataset selection\nProposal\nPresentation\nFinal paper\n\n\n\n\n\n\n\n\nNotePart 1: Due September 27, 2026\n\n\n\n\n\n\nDataset selection\n\n\n\n\n\n\n\n\n\n\nNotePart 2: Due November 1, 2026\n\n\n\n\n\n\nProposal\n\n\n\n\n\n\n\n\n\n\nNotePart 3: Due December 17, 2026\n\n\n\n\n\n\nPresentation\n\n\n\n\n\n\n\n\n\n\nNotePart 4: Due December 20, 2026\n\n\n\n\n\n\nPaper\n\n\n\n\n\n\n\n\n\n\n\n\n\nTipHomework 1: Due September 13, 2026\n\n\n\n\n\n\nHomework 1\n\n\n\n\n\n\n\n\n\n\nTipHomework 2: Due October 4, 2026\n\n\n\n\n\n\nHomework 2\n\n\n\n\n\n\n\n\n\n\nTipHomework 3: Due October 18, 2026\n\n\n\n\n\n\nHomework 3\n\n\n\n\n\n\n\n\n\n\nTipHomework 4: Due November 8, 2026\n\n\n\n\n\n\nHomework 4\n\n\n\n\n\n\n\n\n\n\nTipHomework 5: Due November 22, 2026\n\n\n\n\n\n\nHomework 5",
+    "crumbs": [
+      "Assignments"
+    ]
+  },
+  {
+    "objectID": "assignments/present.html",
+    "href": "assignments/present.html",
+    "title": "Final project: Part 3",
+    "section": "",
+    "text": "Given in class on Thursday, December 17, 2026\n\nAlso upload your presentation to Canvas\n\nBrief presentation about your project\n\nShoot for ~5 minutes to allow for questions and inevitable underestimation of how long you’ll talk\nEach of you will have ~9 minutes, including switching between people\nJust the highlights or the most interesting thing you found\n\nSoft limit of 5 slides\nFeel free to make your presentation in whatever format you’d like BUT\n\nRemember that you can use quarto to make slides that do all the analyses and make all the plots"
+  },
+  {
+    "objectID": "assignments/present.html#presentation",
+    "href": "assignments/present.html#presentation",
+    "title": "Final project: Part 3",
+    "section": "",
+    "text": "Given in class on Thursday, December 17, 2026\n\nAlso upload your presentation to Canvas\n\nBrief presentation about your project\n\nShoot for ~5 minutes to allow for questions and inevitable underestimation of how long you’ll talk\nEach of you will have ~9 minutes, including switching between people\nJust the highlights or the most interesting thing you found\n\nSoft limit of 5 slides\nFeel free to make your presentation in whatever format you’d like BUT\n\nRemember that you can use quarto to make slides that do all the analyses and make all the plots"
+  },
+  {
+    "objectID": "assignments/hw5.html",
+    "href": "assignments/hw5.html",
+    "title": "Homework 5",
+    "section": "",
+    "text": "Due Sunday, November 22 by end of day (midnight)\nComplete the assignment in a Quarto (.qmd) document and render it to HTML and PDF.\n\nUpload all three files (.qmd, .html, .pdf) to the assignment on Canvas.\n\nPlease write your response to each question. Don’t just print out your figure (though obviously also do that. Just make sure to also write / type your answer based on the figure.)"
+  },
+  {
+    "objectID": "assignments/hw5.html#logistic-and-poisson-regression",
+    "href": "assignments/hw5.html#logistic-and-poisson-regression",
+    "title": "Homework 5",
+    "section": "",
+    "text": "Due Sunday, November 22 by end of day (midnight)\nComplete the assignment in a Quarto (.qmd) document and render it to HTML and PDF.\n\nUpload all three files (.qmd, .html, .pdf) to the assignment on Canvas.\n\nPlease write your response to each question. Don’t just print out your figure (though obviously also do that. Just make sure to also write / type your answer based on the figure.)"
+  },
+  {
+    "objectID": "assignments/hw5.html#data",
+    "href": "assignments/hw5.html#data",
+    "title": "Homework 5",
+    "section": "Data",
+    "text": "Data\n\nMedGPA dataset from the Stat2Data package\n\nA dataset with 55 observations on the following 11 variables.\n\nAccept: A=accepted to medical school or D=denied admission\nAcceptance: Indicator for Accept: 1=accepted or 0=denied\nSex: F=female or M=male\nBCPM: Bio/Chem/Physics/Math grade point average\nGPA: College grade point average\nVR: Verbal reasoning (subscore)\nPS: Physical sciences (subscore)\nWS: Writing sample (subcore)\nBS: Biological sciences (subscore)\nMCAT: Score on the MCAT exam (sum of CR+PS+WS+BS)\nApps: Number of medical schools applied to"
+  },
+  {
+    "objectID": "assignments/hw5.html#research-questions",
+    "href": "assignments/hw5.html#research-questions",
+    "title": "Homework 5",
+    "section": "Research questions",
+    "text": "Research questions\n\nHow do the 4 MCAT subscores (VR, PS, WS, and BS) predict whether a person is accepted into medical school (Acceptance)?\nHow do the 4 MCAT subscores (VR, PS, WS, and BS) predict how many medical schools a student applies to (Apps)?"
+  },
+  {
+    "objectID": "assignments/hw5.html#tasks",
+    "href": "assignments/hw5.html#tasks",
+    "title": "Homework 5",
+    "section": "Tasks",
+    "text": "Tasks\n\nConduct a logistic regression to address the first research question.\nReport the results of the model, including full statistical results for each coefficient and the R^2 for the model. Which subscores are significantly related to the outcome?\nFor significant predictors, what are the predicted probabilities of acceptance at the mean, -1 SD, and +1 SD (holding all other predictors constant)?\nConduct a negative binomial regression to address the second research question.\nReport the results of the model, including full statistical results for each coefficient, the overdispersion parameter, and the R^2 for the model. Which subscores are significantly related to the outcome? Was there overdispersion?\nFor significant predictors, what are the predicted number of applications at the mean, -1 SD, and +1 SD (holding all other predictors constant)?"
+  },
+  {
+    "objectID": "assignments/hw3.html",
+    "href": "assignments/hw3.html",
+    "title": "Homework 3",
+    "section": "",
+    "text": "Due Sunday, October 18 by end of day (midnight)\nComplete the assignment in a Quarto (.qmd) document and render it to HTML and PDF.\n\nUpload all three files (.qmd, .html, .pdf) to the assignment on Canvas.\n\nPlease write your response to each question. Don’t just print out your figure (though obviously also do that. Just make sure to also write / type your answer based on the figure.)"
+  },
+  {
+    "objectID": "assignments/hw3.html#linear-regression",
+    "href": "assignments/hw3.html#linear-regression",
+    "title": "Homework 3",
+    "section": "",
+    "text": "Due Sunday, October 18 by end of day (midnight)\nComplete the assignment in a Quarto (.qmd) document and render it to HTML and PDF.\n\nUpload all three files (.qmd, .html, .pdf) to the assignment on Canvas.\n\nPlease write your response to each question. Don’t just print out your figure (though obviously also do that. Just make sure to also write / type your answer based on the figure.)"
+  },
+  {
+    "objectID": "assignments/hw3.html#data",
+    "href": "assignments/hw3.html#data",
+    "title": "Homework 3",
+    "section": "Data",
+    "text": "Data\n\nPulse dataset from the Stat2Data package\n\nA dataset with 232 observations on the following 7 variables.\n\nActive: Pulse rate (beats per minute) after exercise\nRest: Resting pulse rate (beats per minute)\nSmoke: 1=smoker or 0=nonsmoker\nSex: 1=female or 0=male\nExercise: Typical hours of exercise (per week)\nHgt: Height (in inches)\nWgt: Weight (in pounds)"
+  },
+  {
+    "objectID": "assignments/hw3.html#research-question",
+    "href": "assignments/hw3.html#research-question",
+    "title": "Homework 3",
+    "section": "Research question",
+    "text": "Research question\nHow do patient sex and smoking status predict active pulse rate?"
+  },
+  {
+    "objectID": "assignments/hw3.html#tasks",
+    "href": "assignments/hw3.html#tasks",
+    "title": "Homework 3",
+    "section": "Tasks",
+    "text": "Tasks\n\nConduct three linear regression models to address the above research question.\n\n\nModel 1: Patient sex predicts active pulse rate\nModel 2: Patient smoking status predicts active pulse rate\nModel 3: Patient sex and smoking status predict active pulse rate\n\n\nWhich is the best model?\n\n\nUse the F-test for R^2_{change} and the AIC values to help you decide. Report the tests and values that you used to decide this.\n\n\nReport the results of the best model, including:\n\n\nIntercept value, test statistic, p-value, interpretation (in words)\nSlope value(s), test statistic(s), p-value(s), interpretation(s) (in words)\nR^2 value, test statistic, p-value, interpretation (in words)\n\n\nBased on model 3, what are the predicted active pulse rates for the 4 combinations of sex and smoking status? (i.e., female non-smoker, male non-smoker, female smoker, male smoker)\nUsing the predicted and residual values, assess whether the assumptions are met for model 3. Include the plots and describe your conclusions based on them.\nIn plain language, answer the research question: How do patient sex and smoking status predict active pulse rate? (This should not be lengthy – just a couple sentences.)"
+  },
+  {
+    "objectID": "assignments/hw1.html",
+    "href": "assignments/hw1.html",
+    "title": "Homework 1",
+    "section": "",
+    "text": "Due Sunday, September 13, 2026 by end of day (midnight)\nComplete the assignment in a Quarto (.qmd) document and render it to HTML and PDF.\n\nUpload all three files (.qmd, .html, .pdf) to the assignment on Canvas.\n\nPlease write your response to each question. Don’t just print out your data frame (though you can also do that. And then write / type your answer based on that.)\nUse the gapminder dataset that we’ve been working with. You can read it in via the gapminder package or via the external files. Either way, show the code for reading in the data.\n\n\nWhat is the mean GDP (not GDP per capita) for each continent in 1977?\nHow many countries had a life expectancy greater than 80 in 2002?\nWhat was the population of Japan in 2007?\nWhat continent had the highest mean life expectancy in 2002?\nWhich country had the highest GDP per capita in 2007, among countries with a population of at least 20 million?"
+  },
+  {
+    "objectID": "assignments/hw1.html#quarto-r-markdown-and-manipulating-data",
+    "href": "assignments/hw1.html#quarto-r-markdown-and-manipulating-data",
+    "title": "Homework 1",
+    "section": "",
+    "text": "Due Sunday, September 13, 2026 by end of day (midnight)\nComplete the assignment in a Quarto (.qmd) document and render it to HTML and PDF.\n\nUpload all three files (.qmd, .html, .pdf) to the assignment on Canvas.\n\nPlease write your response to each question. Don’t just print out your data frame (though you can also do that. And then write / type your answer based on that.)\nUse the gapminder dataset that we’ve been working with. You can read it in via the gapminder package or via the external files. Either way, show the code for reading in the data.\n\n\nWhat is the mean GDP (not GDP per capita) for each continent in 1977?\nHow many countries had a life expectancy greater than 80 in 2002?\nWhat was the population of Japan in 2007?\nWhat continent had the highest mean life expectancy in 2002?\nWhich country had the highest GDP per capita in 2007, among countries with a population of at least 20 million?"
+  },
+  {
+    "objectID": "assignments/data.html",
+    "href": "assignments/data.html",
+    "title": "Final project: Part 1",
+    "section": "",
+    "text": "Assignment due by midnight on Sunday, September 27, 2026\n\nUpload your written description of the dataset (Part 2 below) to Canvas\n\n\n\nSelect a dataset to use for your project\n\n\nThis can be a dataset from your lab or a publicly available dataset\nThe dataset should include at least 5 variables\n\nThe variables can be continuous or categorical\n\nThe dataset should include at least 50 subjects (people, animals, etc.)\n\nIf you work in a subfield that typically has much smaller samples than this, send me an email so we can talk about it. You can run these models with smaller samples, but you’re more likely to have problems\n\n\n\nFor the assignment, briefly describe the dataset\n\n\nWhere did the dataset come from?\nHow many subjects are in the dataset?\nWhat are the variables? Continuous, categorical?\n\nWhat variable(s) are you interested in predicting (outcome)?\nWhat variables might be predictors of that variable?\nIt’s ok if you’re not sure. This can change.\n\nWhat is the study design? Randomized groups, observational?\nAny other design or study details that might be important, like repeated measures, clustering of units within higher levels (e.g., people in neighborhoods)"
+  },
+  {
+    "objectID": "assignments/data.html#dataset-selection",
+    "href": "assignments/data.html#dataset-selection",
+    "title": "Final project: Part 1",
+    "section": "",
+    "text": "Assignment due by midnight on Sunday, September 27, 2026\n\nUpload your written description of the dataset (Part 2 below) to Canvas\n\n\n\nSelect a dataset to use for your project\n\n\nThis can be a dataset from your lab or a publicly available dataset\nThe dataset should include at least 5 variables\n\nThe variables can be continuous or categorical\n\nThe dataset should include at least 50 subjects (people, animals, etc.)\n\nIf you work in a subfield that typically has much smaller samples than this, send me an email so we can talk about it. You can run these models with smaller samples, but you’re more likely to have problems\n\n\n\nFor the assignment, briefly describe the dataset\n\n\nWhere did the dataset come from?\nHow many subjects are in the dataset?\nWhat are the variables? Continuous, categorical?\n\nWhat variable(s) are you interested in predicting (outcome)?\nWhat variables might be predictors of that variable?\nIt’s ok if you’re not sure. This can change.\n\nWhat is the study design? Randomized groups, observational?\nAny other design or study details that might be important, like repeated measures, clustering of units within higher levels (e.g., people in neighborhoods)"
+  },
+  {
+    "objectID": "assignments/hw2.html",
+    "href": "assignments/hw2.html",
+    "title": "Homework 2",
+    "section": "",
+    "text": "Due Sunday, October 4 by end of day (midnight)\nComplete the assignment in a Quarto (.qmd) document and render it to HTML and PDF.\n\nUpload all three files (.qmd, .html, .pdf) to the assignment on Canvas.\n\nPlease write your response to each question. Don’t just print out your figure (though obviously also do that. Just make sure to also write / type your answer based on the figure.)\n\n\n\n\n\n\n\nImportant\n\n\n\n\nRemember to include embed-resources: true in the html options. If you don’t, we won’t see any of your figures when you send the files. THIS IS SUPER IMPORTANT FOR THIS ASSIGNMENT!"
+  },
+  {
+    "objectID": "assignments/hw2.html#plots-and-more-plots",
+    "href": "assignments/hw2.html#plots-and-more-plots",
+    "title": "Homework 2",
+    "section": "",
+    "text": "Due Sunday, October 4 by end of day (midnight)\nComplete the assignment in a Quarto (.qmd) document and render it to HTML and PDF.\n\nUpload all three files (.qmd, .html, .pdf) to the assignment on Canvas.\n\nPlease write your response to each question. Don’t just print out your figure (though obviously also do that. Just make sure to also write / type your answer based on the figure.)\n\n\n\n\n\n\n\nImportant\n\n\n\n\nRemember to include embed-resources: true in the html options. If you don’t, we won’t see any of your figures when you send the files. THIS IS SUPER IMPORTANT FOR THIS ASSIGNMENT!"
+  },
+  {
+    "objectID": "assignments/hw2.html#data",
+    "href": "assignments/hw2.html#data",
+    "title": "Homework 2",
+    "section": "Data",
+    "text": "Data\n\nPulse dataset from the Stat2Data package\n\nA dataset with 232 observations on the following 7 variables.\n\nActive: Pulse rate (beats per minute) after exercise\nRest: Resting pulse rate (beats per minute)\nSmoke: 1=smoker or 0=nonsmoker\nSex: 1=female or 0=male\nExercise: Typical hours of exercise (per week)\nHgt: Height (in inches)\nWgt: Weight (in pounds)"
+  },
+  {
+    "objectID": "assignments/hw2.html#tasks",
+    "href": "assignments/hw2.html#tasks",
+    "title": "Homework 2",
+    "section": "Tasks",
+    "text": "Tasks\n\nPlot the distribution of resting pulse rate for smokers vs non-smokers. Use both a dotplot (with a good number of bins or bin width) and a box plot. You will make two plots. Which plot do you think best conveys the information and why?\nPlot the distribution of BMI using a histogram. You will need to calculate BMI from height and weight. Pick a good number of bins or bin width. Change the outline and fill colors on the histogram – your choice. Add vertical lines for the mean and median BMI. Make the two lines different colors – your choice. What are the mean and median of BMI? Is BMI skewed or symmetric? How can you tell?\nPlot the distribution of active pulse rate (Y) by hours of exercise (X). Use jittered points that have only been jittered horizontally. What do you notice about the distributions?\nPlot the relative numbers of male and female smokers and non-smokers using jittered points. Which group is largest? Which group is smallest?"
+  },
+  {
+    "objectID": "assignments/hw4.html",
+    "href": "assignments/hw4.html",
+    "title": "Homework 4",
+    "section": "",
+    "text": "Due Sunday, November 8 by end of day (midnight)\nComplete the assignment in a Quarto (.qmd) document and render it to HTML and PDF.\n\nUpload all three files (.qmd, .html, .pdf) to the assignment on Canvas.\n\nPlease write your response to each question. Don’t just print out your figure (though obviously also do that. Just make sure to also write / type your answer based on the figure.)"
+  },
+  {
+    "objectID": "assignments/hw4.html#linear-regression",
+    "href": "assignments/hw4.html#linear-regression",
+    "title": "Homework 4",
+    "section": "",
+    "text": "Due Sunday, November 8 by end of day (midnight)\nComplete the assignment in a Quarto (.qmd) document and render it to HTML and PDF.\n\nUpload all three files (.qmd, .html, .pdf) to the assignment on Canvas.\n\nPlease write your response to each question. Don’t just print out your figure (though obviously also do that. Just make sure to also write / type your answer based on the figure.)"
+  },
+  {
+    "objectID": "assignments/hw4.html#data",
+    "href": "assignments/hw4.html#data",
+    "title": "Homework 4",
+    "section": "Data",
+    "text": "Data\n\nbirthwt dataset from the MASS package\n\nA dataset with 189 observations on the following 10 variables.\n\nlow: indicator of birth weight less than 2.5 kg.\nage: mother’s age in years.\nlwt: mother’s weight in pounds at last menstrual period.\nrace: mother’s race (1 = white, 2 = black, 3 = other).\nsmoke: smoking status during pregnancy.\nptl: number of previous premature labours.\nht: history of hypertension.\nui: presence of uterine irritability.\nftv: number of physician visits during the first trimester.\nbwt: birth weight in grams."
+  },
+  {
+    "objectID": "assignments/hw4.html#research-question",
+    "href": "assignments/hw4.html#research-question",
+    "title": "Homework 4",
+    "section": "Research question",
+    "text": "Research question\n\nThere are several known risk factors for infant low birth weight (defined as less than 2.5 kg or 5.5 pounds). Multiple risk factors may exacerbate one another or cancel each other out.\nHow do mother’s age (age), mother’s smoking status (smoke), and their interaction predict infant birth weight (bwt)?"
+  },
+  {
+    "objectID": "assignments/hw4.html#tasks",
+    "href": "assignments/hw4.html#tasks",
+    "title": "Homework 4",
+    "section": "Tasks",
+    "text": "Tasks\n\nConduct a linear regression with mother’s age, mother’s smoking status, and their interaction predicting birth weight. (Be sure to center any continuous predictors to improve interpretability.)\nPlot the simple slopes with the data points.\nConduct simple slopes analysis and the Johnson-Neyman procedure. Report the findings, including test statistics, degrees of freedom, and p-values.\n\n\nIs the slope with respect to age significant for each group?\nFor which values of age are the smoking groups different in birth weight?\n\n\nConduct outlier analysis for the model. Are there observations with extreme values on the predictors or predicted values? Are there observations that change the findings? Briefly report your findings.\nDescribe the overall findings for this model, including the analyses to probe the interaction. Be statistically accurate but avoid jargon and technical terms as much as you can. Be sure to use the names of the variables studied (i.e., birth weight, age, smoking status) rather than X and Y."
+  },
+  {
+    "objectID": "assignments/paper.html",
+    "href": "assignments/paper.html",
+    "title": "Final project: Part 4",
+    "section": "",
+    "text": "Assignment due by midnight on Sunday, December 20, 2026\n\nUpload your paper to Canvas\n\nWrite up your project like a standard article\n\nIntroduction (brief), Methods, Results, Discussion\nKeep in mind: Research question \\rightarrow Analysis \\rightarrow Result \\rightarrow Answering the research question\n\nMy estimate of how long it should be: ~ 10 pages (including a couple figures and some references)\n\nBut you know how you write, so 10 pages is not a limit or a goal necessary, but a guide\nIf you have more than 15 pages, it’s too long\nIf you only have about 5 pages, it’s too short\n\nI don’t care about formatting style or anything like that"
+  },
+  {
+    "objectID": "assignments/paper.html#final-paper",
+    "href": "assignments/paper.html#final-paper",
+    "title": "Final project: Part 4",
+    "section": "",
+    "text": "Assignment due by midnight on Sunday, December 20, 2026\n\nUpload your paper to Canvas\n\nWrite up your project like a standard article\n\nIntroduction (brief), Methods, Results, Discussion\nKeep in mind: Research question \\rightarrow Analysis \\rightarrow Result \\rightarrow Answering the research question\n\nMy estimate of how long it should be: ~ 10 pages (including a couple figures and some references)\n\nBut you know how you write, so 10 pages is not a limit or a goal necessary, but a guide\nIf you have more than 15 pages, it’s too long\nIf you only have about 5 pages, it’s too short\n\nI don’t care about formatting style or anything like that"
+  },
+  {
+    "objectID": "assignments/proposal.html",
+    "href": "assignments/proposal.html",
+    "title": "Final project: Part 2",
+    "section": "",
+    "text": "Assignment due by midnight on Sunday, November 1, 2026\n\nUpload your proposal to Canvas\n\nSubmit a ~2 page proposal (similar to a thesis or dissertation proposal, only much shorter and without all the boring literature review parts) for your project. This should:\n\nMotivate the project\n\nNot a literature review, but tell me why what you’re doing is interesting\n\nDescribe your dataset in some detail\n\nWhere the data came from\nSample size\nAny interventions, etc. that happened\nMost importantly: What variables you will be using\n\nDescribe several questions that you have that can be answered using linear (continuous outcome), logistic (binary outcome), Poisson (count outcome) regression, and/or survival analysis (time to event outcome). For example:\n\nDoes this predictor significantly predict the outcome? Which of these competing models produces the best fit?\nExplain how these models will answer your research questions. It’s ok if the research questions are fairly basic, but try to be as specific as you can about how the model will answer your question.\nI want you to run at least 3 different models, with some justification for each, and compare them. Some examples:\n\nMultiple predictors that you test in a hierarchical manner (i.e., first predictor 1, then predictor 1 and 2, then both predictors and their interaction)\nOne predictor that predicts several different outcomes (e.g., treatment / control variable predicts several outcomes)\nHomework 3 is a rough model for this. That is roughly the scope I’m looking for.\n\n\n\nProposals are not contracts: If you start working and realize that you can’t do what you proposed, that’s ok. Talk to me if you need some guidance on making changes or problems you encounter. I just want you to try to identify a dataset, variables, and questions early so you don’t scramble at the end of the semester."
+  },
+  {
+    "objectID": "assignments/proposal.html#proposal",
+    "href": "assignments/proposal.html#proposal",
+    "title": "Final project: Part 2",
+    "section": "",
+    "text": "Assignment due by midnight on Sunday, November 1, 2026\n\nUpload your proposal to Canvas\n\nSubmit a ~2 page proposal (similar to a thesis or dissertation proposal, only much shorter and without all the boring literature review parts) for your project. This should:\n\nMotivate the project\n\nNot a literature review, but tell me why what you’re doing is interesting\n\nDescribe your dataset in some detail\n\nWhere the data came from\nSample size\nAny interventions, etc. that happened\nMost importantly: What variables you will be using\n\nDescribe several questions that you have that can be answered using linear (continuous outcome), logistic (binary outcome), Poisson (count outcome) regression, and/or survival analysis (time to event outcome). For example:\n\nDoes this predictor significantly predict the outcome? Which of these competing models produces the best fit?\nExplain how these models will answer your research questions. It’s ok if the research questions are fairly basic, but try to be as specific as you can about how the model will answer your question.\nI want you to run at least 3 different models, with some justification for each, and compare them. Some examples:\n\nMultiple predictors that you test in a hierarchical manner (i.e., first predictor 1, then predictor 1 and 2, then both predictors and their interaction)\nOne predictor that predicts several different outcomes (e.g., treatment / control variable predicts several outcomes)\nHomework 3 is a rough model for this. That is roughly the scope I’m looking for.\n\n\n\nProposals are not contracts: If you start working and realize that you can’t do what you proposed, that’s ok. Talk to me if you need some guidance on making changes or problems you encounter. I just want you to try to identify a dataset, variables, and questions early so you don’t scramble at the end of the semester."
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Home",
+    "section": "",
+    "text": "Welcome to the course website for BTS 510: Biostatistics for Fall 2026!\n\nYou can contact me at: stefany.coxe@csmc.edu\nWe will meet each Thursday from 10am to 11:30am in BTS classroom on the 7th floor of PDC\nAll course materials are available on Cedars-Sinai Canvas\nLinks to the syllabus, schedule, and other course materials are in the left menu\n\nFor each week, there are lecture notes, lecture videos, code files, and other materials for the course\nAll lecture videos (only) can be found here\n\n\n\n\n\n\n\n\nNote\n\n\n\n\nTo download html files (i.e., slides): Right click (or control click) and select “Save link as…”\nTo get code from lab files\n\nOpen the lab file\nAt the top of the page, in the upper right, there is a button that reads “&lt;/&gt; Code”\nClick on that and a window with the code that made this page will pop up\nClick on the little notepad icon in the upper right to copy the entire document\n\nSometimes this doesn’t work so just select and copy the text",
+    "crumbs": [
+      "Home"
+    ]
+  },
+  {
+    "objectID": "lab/BTS510-25-lab10.html",
+    "href": "lab/BTS510-25-lab10.html",
+    "title": "BTS 510 Lab 10",
     "section": "",
     "text": "set.seed(12345)\nlibrary(tidyverse)\n\n── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──\n✔ dplyr     1.2.1     ✔ readr     2.2.0\n✔ forcats   1.0.1     ✔ stringr   1.6.0\n✔ ggplot2   4.0.4     ✔ tibble    3.3.1\n✔ lubridate 1.9.5     ✔ tidyr     1.3.2\n✔ purrr     1.2.2     \n── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──\n✖ dplyr::filter() masks stats::filter()\n✖ dplyr::lag()    masks stats::lag()\nℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors\n\nlibrary(Stat2Data)\ntheme_set(theme_classic(base_size = 16))"
   },
   {
-    "objectID": "lab/BTS510-25-lab13.html#learning-objectives",
-    "href": "lab/BTS510-25-lab13.html#learning-objectives",
-    "title": "BTS 510 Lab 13",
+    "objectID": "lab/BTS510-25-lab10.html#learning-objectives",
+    "href": "lab/BTS510-25-lab10.html#learning-objectives",
+    "title": "BTS 510 Lab 10",
     "section": "1 Learning objectives",
-    "text": "1 Learning objectives\n\nConduct analysis on time-to-event outcomes\n\nKaplan-Meier curve, proportional hazards regression\n\nDescribe issues related to time-to-event analysis\n\nCensoring, proportional hazards, time-varying predictors"
+    "text": "1 Learning objectives\n\nRun models with interaction effects to assess conditional effects of predictors\nProbe interaction models to fully understand all effects"
   },
   {
-    "objectID": "lab/BTS510-25-lab13.html#data",
-    "href": "lab/BTS510-25-lab13.html#data",
-    "title": "BTS 510 Lab 13",
+    "objectID": "lab/BTS510-25-lab10.html#data",
+    "href": "lab/BTS510-25-lab10.html#data",
+    "title": "BTS 510 Lab 10",
     "section": "2 Data",
-    "text": "2 Data\n\ncancer dataset in survival package\nn = 228 observations on 10 variables\n\ninst: Institution code\ntime: Survival time in days\nstatus: censoring status 1=censored, 2=dead\nage: Age in years\nsex: Male=1 Female=2\nph.ecog: ECOG performance score as rated by the physician. 0=asymptomatic, 1= symptomatic but completely ambulatory, 2= in bed &lt;50% of the day, 3= in bed &gt; 50% of the day but not bedbound, 4 = bedbound\nph.karno: Karnofsky performance score (bad=0-good=100) rated by physician\npat.karno: Karnofsky performance score as rated by patient\nmeal.cal: Calories consumed at meals\nwt.loss: Weight loss in last six months (pounds)"
+    "text": "2 Data\n\nICU data from the Stat2Data package: n = 200\n\nID: Patient ID code\nSurvive: 1 = patient survived to discharge or 0 = patient died\nAge: Age (in years)\nAgeGroup: 1 = young (under 50), 2 = middle (50-69), 3 = old (70+)\nSex: 1 = female or 0 = male\nInfection: 1 = infection suspected or 0 = no infection\nSysBP: Systolic blood pressure (in mm of Hg)\nPulse: Heart rate (beats per minute)\nEmergency: 1 = emergency admission or 0 = elective admission"
   },
   {
-    "objectID": "lab/BTS510-25-lab13.html#analysis",
-    "href": "lab/BTS510-25-lab13.html#analysis",
-    "title": "BTS 510 Lab 13",
+    "objectID": "lab/BTS510-25-lab10.html#analysis",
+    "href": "lab/BTS510-25-lab10.html#analysis",
+    "title": "BTS 510 Lab 10",
     "section": "3 Analysis",
-    "text": "3 Analysis\n\nLook more carefully at the last analysis from the lecture\n\nsex and age predict survival time (time and status)\n\nLoad packages and read in data\n\n\nlibrary(survival)\nlibrary(ggsurvfit)\ndata(cancer)\n\n\nLook at the model\n\n\ncox2 &lt;- coxph(Surv(time, status) ~ sex + age, data = cancer)\nsummary(cox2)\n\nCall:\ncoxph(formula = Surv(time, status) ~ sex + age, data = cancer)\n\n  n= 228, number of events= 165 \n\n         coef exp(coef)  se(coef)      z Pr(&gt;|z|)   \nsex -0.513219  0.598566  0.167458 -3.065  0.00218 **\nage  0.017045  1.017191  0.009223  1.848  0.06459 . \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\n    exp(coef) exp(-coef) lower .95 upper .95\nsex    0.5986     1.6707    0.4311    0.8311\nage    1.0172     0.9831    0.9990    1.0357\n\nConcordance= 0.603  (se = 0.025 )\nLikelihood ratio test= 14.12  on 2 df,   p=9e-04\nWald test            = 13.47  on 2 df,   p=0.001\nScore (logrank) test = 13.72  on 2 df,   p=0.001\n\n\n\nDoes the proportional hazards assumption hold for this model?\n\n\ncox.zph(cox2)\n\n       chisq df    p\nsex    2.608  1 0.11\nage    0.209  1 0.65\nGLOBAL 2.771  2 0.25\n\n\n\nage is continuous but let’s chop it up to look at this effect\n\ncut() divides the variable based on the breaks and then calls each category by the names in labels\n4 values in breaks = 3 categories because they’re the cut-points, so -Inf to 50, 50 to 70, 70 to Inf\n\n\n\nggplot(data = cancer, aes(x = age)) +\n  geom_histogram()\n\n`stat_bin()` using `bins = 30`. Pick better value `binwidth`.\n\n\n\n\n\n\n\n\ncancer &lt;- cancer %&gt;%\n  mutate(age_group = cut(age, \n                        breaks = c(-Inf, 50, 70, Inf),\n                        labels = c(1, 2, 3)))\nhead(cancer)\n\n  inst time status age sex ph.ecog ph.karno pat.karno meal.cal wt.loss\n1    3  306      2  74   1       1       90       100     1175      NA\n2    3  455      2  68   1       0       90        90     1225      15\n3    3 1010      1  56   1       0       90        90       NA      15\n4    5  210      2  57   1       1       90        60     1150      11\n5    1  883      2  60   1       0      100        90       NA       0\n6   12 1022      1  74   1       1       50        80      513       0\n  age_group\n1         3\n2         2\n3         2\n4         2\n5         2\n6         3\n\n\n\nKaplan-Meier curves for each effect (sex and age_group) separately\n\n\nsfit_sex &lt;- survfit(Surv(time, status) ~ sex, data = cancer)\nsfit_age &lt;- survfit(Surv(time, status) ~ age_group, data = cancer)\n\nggsurvfit(sfit_sex) +\n  add_confidence_interval() + add_risktable()\n\n\n\n\n\n\n\nggsurvfit(sfit_age) +\n  add_confidence_interval() + add_risktable()"
+    "text": "3 Analysis\n\nReplicate and extend the analysis from the lecture\n\nAge, Emergency, and their interaction predict Pulse\nBe sure to mean center Age for interpretability."
   },
   {
-    "objectID": "lab/BTS510-25-lab13.html#tasks",
-    "href": "lab/BTS510-25-lab13.html#tasks",
-    "title": "BTS 510 Lab 13",
+    "objectID": "lab/BTS510-25-lab10.html#tasks",
+    "href": "lab/BTS510-25-lab10.html#tasks",
+    "title": "BTS 510 Lab 10",
     "section": "4 Tasks",
-    "text": "4 Tasks\n\nSelect another predictor in the dataset\nRun a Cox regression model with that predictor\n\nReport hazard ratios and their confidence intervals\n\nInterpret the effects\n\nIs the proportional hazards assumption satisfied?\n\nIf not, what are some time-varying covariates you might include?\n\n\nPrint Kaplan-Meier curves for the predictor\n\nIf it’s continuous, chop it up in some way that makes sense to you\nDescribe what’s going on in the plot"
+    "text": "4 Tasks\n\nModel 1: Pulse ~ Age + Emergency\nModel 2: Pulse ~ Age + Emergency + Age*Emergency\n\n\nConduct a likelihood ratio test to compare the models. Report the results. Which model is preferred?\nPlot the simple slopes with the data points. What is the general pattern of results?\nConduct simple slopes analysis and the Johnson-Neyman procedure. Report the findings, including test statistics, degrees of freedom, and p-values.\n\n\nIs the slope with respect to age significant for each group?\nFor which values of age are the emergency groups different in pulse rate?\n\n\nConduct outlier analysis for the model. Are there observations with extreme values on the predictors or predicted values? Are there observations that change the findings? Briefly report your findings.\nDescribe the overall findings for this model, including the analyses to probe the interaction. Be statistically accurate but avoid jargon and technical terms as much as you can. Be sure to use the names of the variables studied (i.e., pulse, age, emergency admission) rather than X and Y."
+  },
+  {
+    "objectID": "lab/BTS510-25-lab12.html",
+    "href": "lab/BTS510-25-lab12.html",
+    "title": "BTS 510 Lab 12",
+    "section": "",
+    "text": "set.seed(12345)\nlibrary(tidyverse)\n\n── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──\n✔ dplyr     1.2.1     ✔ readr     2.2.0\n✔ forcats   1.0.1     ✔ stringr   1.6.0\n✔ ggplot2   4.0.4     ✔ tibble    3.3.1\n✔ lubridate 1.9.5     ✔ tidyr     1.3.2\n✔ purrr     1.2.2     \n── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──\n✖ dplyr::filter() masks stats::filter()\n✖ dplyr::lag()    masks stats::lag()\nℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors\n\nlibrary(Stat2Data)\ntheme_set(theme_classic(base_size = 16))"
+  },
+  {
+    "objectID": "lab/BTS510-25-lab12.html#learning-objectives",
+    "href": "lab/BTS510-25-lab12.html#learning-objectives",
+    "title": "BTS 510 Lab 12",
+    "section": "1 Learning objectives",
+    "text": "1 Learning objectives\n\nConduct Poisson regression for count outcomes\nInterpret results in terms of predicted counts\nDescribe when to use alternative models / specifications\n\nNegative binomial, inflated zeroes, offset, etc."
+  },
+  {
+    "objectID": "lab/BTS510-25-lab12.html#data",
+    "href": "lab/BTS510-25-lab12.html#data",
+    "title": "BTS 510 Lab 12",
+    "section": "2 Data",
+    "text": "2 Data\n\nRead in data from text file: jpapoisson.txt\n\n\ndat &lt;- read_table(\"jpapoisson.txt\",\n                  col_names = FALSE)\ncolnames(dat) &lt;- c(\"ID\", \"sensation\", \"sex\", \"alcohol\")\n\n\nn = 400 observations on 4 variables\n\nID: ID variable\nsensation: 1 to 7 scale of sensation seeking\nsex: 0 = female, 1 = male\nalcohol: count of number of alcoholic drinks consumed"
+  },
+  {
+    "objectID": "lab/BTS510-25-lab12.html#analysis",
+    "href": "lab/BTS510-25-lab12.html#analysis",
+    "title": "BTS 510 Lab 12",
+    "section": "3 Analysis",
+    "text": "3 Analysis\n\nExtend the analysis from the lecture\n\nsensation and sex predict alcohol\nBe sure to mean center sensation for interpretability"
+  },
+  {
+    "objectID": "lab/BTS510-25-lab12.html#tasks",
+    "href": "lab/BTS510-25-lab12.html#tasks",
+    "title": "BTS 510 Lab 12",
+    "section": "4 Tasks",
+    "text": "4 Tasks\n\nModel 1: Poisson regression for alcohol ~ sensation + sex\nModel 2: Negative binomial for alcohol ~ sensation + sex\n\n\nHow can we compare models 1 and 2? Do that comparison. Which model is preferred?\nReport the full results of the preferred model.\n\n\nReport the R^2 for the model\nFor each coefficient (including intercept), report:\n\nRegression coefficient\nStandard error\nz statistic\np value\n\n\n\nCalculate predicted counts for alcohol for 6 predictor combinations:\n\n\nMale, low sensation seeking\nMale, mean sensation seeking\nMale, high sensation seeking\nFemale, low sensation seeking\nFemale, mean sensation seeking\nFemale, high sensation seeking\n\n\nReport the rate ratios for each predictor and their confidence intervals. Interpret the rate ratios in words.\nDescribe the overall findings for this model. Be statistically accurate but avoid jargon and technical terms as much as you can. Be sure to use the names of the variables studied (i.e., sensation seeking, sex, alcoholic drinks consumed) rather than X and Y."
+  },
+  {
+    "objectID": "lab/BTS510-25-lab12.html#bonus-task-are-there-excess-zeroes",
+    "href": "lab/BTS510-25-lab12.html#bonus-task-are-there-excess-zeroes",
+    "title": "BTS 510 Lab 12",
+    "section": "5 Bonus task: Are there excess zeroes?",
+    "text": "5 Bonus task: Are there excess zeroes?\n\nZero-inflated Poisson\n\ny ~ count_predictors | logistic_predictors\n\n\n\nlibrary(pscl)\nzip &lt;- zeroinfl(alcohol ~ sensationC + sex | sensationC + sex, \n                data = dat,\n                dist = \"poisson\")\nsummary(zip)\n\n\nZero-inflated negative binomial\n\ny ~ count_predictors | logistic_predictors\n\n\n\nlibrary(pscl)\nzinb &lt;- zeroinfl(alcohol ~ sensationC + sex | sensationC + sex, \n                 data = dat,\n                 dist = \"negbin\")\nsummary(zinb)\n\n\nHurdle Poisson\n\ny ~ count_predictors | logistic_predictors\n\n\n\nlibrary(pscl)\nhurdle_poi &lt;- hurdle(alcohol ~ sensationC + sex | sensationC + sex, \n                     data = dat, \n                     dist = \"poisson\")\nsummary(hurdle_poi)\n\n\nHurdle negative binomial\n\ny ~ count_predictors | logistic_predictors\n\n\n\nlibrary(pscl)\nhurdle_nb &lt;- hurdle(alcohol ~ sensationC + sex | sensationC + sex, \n                    data = dat, \n                    dist = \"negbin\")\nsummary(hurdle_nb)\n\n\nCompare using Vuong test and/or AIC and/or BIC\n\nThink about your comparisons\n\nIf there NOT overdispersion, does adding excess zeroes help?\n\nm1 vs zip\n\nIf there IS overdispersion already, does adding excess zeroes help?\n\nm2 vs zinb\n\nAnd so on…"
+  },
+  {
+    "objectID": "lab/BTS510-25-lab14.html",
+    "href": "lab/BTS510-25-lab14.html",
+    "title": "BTS 510 Lab 14",
+    "section": "",
+    "text": "set.seed(12345)\nlibrary(tidyverse)\n\n── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──\n✔ dplyr     1.2.1     ✔ readr     2.2.0\n✔ forcats   1.0.1     ✔ stringr   1.6.0\n✔ ggplot2   4.0.4     ✔ tibble    3.3.1\n✔ lubridate 1.9.5     ✔ tidyr     1.3.2\n✔ purrr     1.2.2     \n── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──\n✖ dplyr::filter() masks stats::filter()\n✖ dplyr::lag()    masks stats::lag()\nℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors\n\nlibrary(kableExtra)\n\n\nAttaching package: 'kableExtra'\n\nThe following object is masked from 'package:dplyr':\n\n    group_rows\n\nlibrary(lme4)\n\nLoading required package: Matrix\n\nAttaching package: 'Matrix'\n\nThe following objects are masked from 'package:tidyr':\n\n    expand, pack, unpack\n\nlibrary(lmerTest)\n\n\nAttaching package: 'lmerTest'\n\nThe following object is masked from 'package:lme4':\n\n    lmer\n\nThe following object is masked from 'package:stats':\n\n    step\n\nlibrary(geepack)\nlibrary(gee)\ntheme_set(theme_classic(base_size = 16))\nCS_red &lt;- \"#dc1e34\"\nCS_grey &lt;- \"#76777a\""
+  },
+  {
+    "objectID": "lab/BTS510-25-lab14.html#package",
+    "href": "lab/BTS510-25-lab14.html#package",
+    "title": "BTS 510 Lab 14",
+    "section": "1 Package",
+    "text": "1 Package\n\ntidyverse: Data manipulation and reading in data\nkableExtra: Create scrollable HTML tables of data\nlme4: Linear mixed models (subject-specific)\nlmerTest: p-values for lme4\ngeepack: Linear mixed models (population-averaged)\ngee: Linear mixed models (population-averaged)"
+  },
+  {
+    "objectID": "lab/BTS510-25-lab14.html#learning-objectives",
+    "href": "lab/BTS510-25-lab14.html#learning-objectives",
+    "title": "BTS 510 Lab 14",
+    "section": "2 Learning objectives",
+    "text": "2 Learning objectives\n\nConduct longitudinal analyses using linear mixed models\nDescribe differences between population-averaged and subject-specific models for longitudinal data"
+  },
+  {
+    "objectID": "lab/BTS510-25-lab14.html#data",
+    "href": "lab/BTS510-25-lab14.html#data",
+    "title": "BTS 510 Lab 14",
+    "section": "3 Data",
+    "text": "3 Data\n\nSchizophrenia treatment effects over the course of 7 weeks from Don Hedeker\nOutcome variable is Inpatient Multidimensional Psychiatric Scale (IMPS)\nText file (SCHIZX1.txt)\nn = 437 observations on 9 variables\n\nid: Participant ID variable\nimps79: Continuous measure of schizophrenia (1 to 7)\nimps79b: Binary measure of schizophrenia (3.5+)\nimps79o: Ordinal measure of schizophrenia (Cuts: 2.5+, 4.5+, 5.5+)\nint: Intercept (for some other purpose) – not used\ntx: Placebo (0) or treatment (1)\nweek: Week of study (0, 1, 2, 3, 4, 5, 6) – we’ll only use 0, 1, 3, 6\nsweek: Additional copy of week variable – not used\ntxswk: Product of tx and sweek – not used\n\n\n\n3.1 Read in data\n\nRead in data in text file using read.table()\nAdd column names for the variables using colnames()\nRemove the variables we won’t use (int, sweek, txswk)\nRemove weeks 2, 4, 5\nMissing values are coded -9, so re-code those to R’s NA value for missing\n\n\nschizx1 &lt;- read.table(\"SCHIZX1.txt\", quote=\"\\\"\", comment.char=\"\")\ncolnames(schizx1) &lt;- c(\"id\", \"imps79\", \"imps79b\", \"imps79o\", \n                       \"int\", \"tx\", \"week\", \"sweek\", \"txswk\")\nschizx1 &lt;- schizx1 %&gt;%\n    select(-c(int, sweek, txswk)) %&gt;%\n    filter(week %in% c(0, 1, 3, 6))\nschizx1[schizx1 == -9] &lt;- NA\n#head(schizx1, n = 30)\n\n\n\n3.2 Plot the data\n\nOutcome vs time, all points, no connections\n\n\nset.seed(1)\nggplot(data = schizx1, aes(x = week, y = imps79)) +\n    geom_jitter(alpha = 0.3, width = 0.2, color = \"#76777a\") + \n    scale_y_continuous(breaks=seq(1,7,1)) +\n    theme(legend.position = \"none\")\n\nWarning: Removed 179 rows containing missing values or values outside the scale range\n(`geom_point()`).\n\n\n\n\n\n\n\n\n\n\nRegression line through all points: Population-averaged model\n\n\nset.seed(1)\nggplot(data = schizx1, aes(x = week, y = imps79)) +\n    geom_jitter(alpha = 0.3, width = 0.2, color = \"#76777a\") + \n    scale_y_continuous(breaks=seq(1,7,1)) +\n    theme(legend.position = \"none\") +\n  geom_line(method = \"lm\", se = FALSE, \n            stat= \"smooth\",\n            linewidth = 1, color = \"#dc1e34\")\n\n`geom_smooth()` using formula = 'y ~ x'\n\n\nWarning: Removed 179 rows containing non-finite outside the scale range\n(`stat_smooth()`).\n\n\nWarning: Removed 179 rows containing missing values or values outside the scale range\n(`geom_point()`).\n\n\n\n\n\n\n\n\n\n\nIndividual regression lines: Subject-specific model\n\nThis is called a spaghetti plot\n\n\n\nset.seed(1)\nggplot(data = schizx1, aes(x = week, y = imps79)) +\n    geom_jitter(alpha = 0.3, width = 0.2, color = \"#76777a\") + \n    scale_y_continuous(breaks=seq(1,7,1)) +\n    theme(legend.position = \"none\") +\n  geom_line(aes(group = id), \n            method = \"lm\", se = FALSE,\n            stat = \"smooth\",\n            linewidth = 1, color = \"#dc1e34\",\n            alpha = 0.1)\n\n`geom_smooth()` using formula = 'y ~ x'\n\n\nWarning: Removed 179 rows containing non-finite outside the scale range\n(`stat_smooth()`).\n\n\nWarning: Removed 179 rows containing missing values or values outside the scale range\n(`geom_point()`)."
+  },
+  {
+    "objectID": "lab/BTS510-25-lab14.html#analyses",
+    "href": "lab/BTS510-25-lab14.html#analyses",
+    "title": "BTS 510 Lab 14",
+    "section": "4 Analyses",
+    "text": "4 Analyses\n\nOutcome: imps79 (continuous measure of schizophrenia (1 to 7))\nPredictors: week, tx, week*tx\n\nweek effect: Change over time for tx = 0 (placebo) group\ntx effect: Difference between tx groups when week = 0 (baseline)\nweek*tx effect: Group difference in change over time\n\n\n\n4.1 Population-averaged models\n\ngeeglm() function from geepack\n\nModel in y ~ x format\ndata\nid variable identifies the unit (who has repeated measures?)\nfamily: normal (gaussian), logistic (binomial), etc.\ncorstr: structure of working correlation matrix\n\nunstructured, exchangeable, ar1, independence\n\n\n\n\n4.1.1 Unstructured\n\nEstimate all correlations across time points\n\n\npa_m1_un &lt;- geeglm(imps79 ~ 1 + week + tx + week*tx,\n                       data = schizx1,\n                       id = schizx1$id,\n                       family = gaussian(link = \"identity\"),\n                       corstr = \"unstructured\")\n\nsummary(pa_m1_un)\n\n\nCall:\ngeeglm(formula = imps79 ~ 1 + week + tx + week * tx, family = gaussian(link = \"identity\"), \n    data = schizx1, id = schizx1$id, corstr = \"unstructured\")\n\n Coefficients:\n            Estimate  Std.err     Wald Pr(&gt;|W|)    \n(Intercept)  5.24922  0.08550 3769.430  &lt; 2e-16 ***\nweek        -0.13898  0.03005   21.388 3.75e-06 ***\ntx          -0.16698  0.09951    2.816   0.0934 .  \nweek:tx     -0.20038  0.03401   34.718 3.81e-09 ***\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\nCorrelation structure = unstructured \nEstimated Scale Parameters:\n\n            Estimate Std.err\n(Intercept)    1.526  0.0655\n  Link = identity \n\nEstimated Correlation Parameters:\n          Estimate Std.err\nalpha.1:2   0.2255 0.04024\nalpha.1:3   0.1774 0.04560\nalpha.1:4   0.1558 0.04605\nalpha.2:3   0.7254 0.04663\nalpha.2:4   0.4858 0.05068\nalpha.3:4   0.8074 0.05165\nNumber of clusters:   437  Maximum cluster size: 4 \n\n\n\nWorking correlation matrix\n\nAll off-diagonal elements given, denoted by row, column numbers\n\n\n\\begin{bmatrix} 1 & 0.226 & 0.178 & 0.156 \\cr 0.226 & 1 & 0.725 & 0.486 \\cr 0.178 & 0.725 & 1 & 0.807 \\cr 0.156 & 0.486 & 0.807 & 1\\end{bmatrix}\n\n\n4.1.2 Compound symmetry or exchangeable\n\nSame as repeated-measures ANOVA\nAll correlations are equal\n\n\npa_m1_cs &lt;- geeglm(imps79 ~ 1 + week + tx + week*tx,\n                       data = schizx1,\n                       id = schizx1$id,\n                       family = gaussian(link = \"identity\"),\n                       corstr = \"exchangeable\")\n\nsummary(pa_m1_cs)\n\n\nCall:\ngeeglm(formula = imps79 ~ 1 + week + tx + week * tx, family = gaussian(link = \"identity\"), \n    data = schizx1, id = schizx1$id, corstr = \"exchangeable\")\n\n Coefficients:\n            Estimate Std.err    Wald Pr(&gt;|W|)    \n(Intercept)   5.2512  0.0838 3928.69  &lt; 2e-16 ***\nweek         -0.1549  0.0272   32.47  1.2e-08 ***\ntx           -0.1800  0.0979    3.38    0.066 .  \nweek:tx      -0.2138  0.0309   47.75  4.8e-12 ***\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\nCorrelation structure = exchangeable \nEstimated Scale Parameters:\n\n            Estimate Std.err\n(Intercept)     1.52  0.0646\n  Link = identity \n\nEstimated Correlation Parameters:\n      Estimate Std.err\nalpha    0.422  0.0269\nNumber of clusters:   437  Maximum cluster size: 4 \n\n\n\nWorking correlation matrix\n\nSingle value for all off-diagonal elements given\n\n\n\\begin{bmatrix} 1 & 0.422 & 0.422 & 0.422 \\cr 0.422 & 1 & 0.422 & 0.422 \\cr 0.422 & 0.422 & 1 & 0.422 \\cr 0.422 & 0.422 & 0.422 & 1\\end{bmatrix}\n\n\n4.1.3 Auto-regressive\n\nSpecifically, auto-regressive lag 1\nCorrelations decrease as they get further apart\n\n\npa_m1_ar &lt;- geeglm(imps79 ~ 1 + week + tx + week*tx,\n                       data = schizx1,\n                       id = schizx1$id,\n                       family = gaussian(link = \"identity\"),\n                       corstr = \"ar1\")\n\nsummary(pa_m1_ar)\n\n\nCall:\ngeeglm(formula = imps79 ~ 1 + week + tx + week * tx, family = gaussian(link = \"identity\"), \n    data = schizx1, id = schizx1$id, corstr = \"ar1\")\n\n Coefficients:\n            Estimate Std.err    Wald Pr(&gt;|W|)    \n(Intercept)   5.2895  0.0828 4076.25  &lt; 2e-16 ***\nweek         -0.1596  0.0282   32.03  1.5e-08 ***\ntx           -0.1629  0.0965    2.85    0.091 .  \nweek:tx      -0.2035  0.0318   41.05  1.5e-10 ***\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\nCorrelation structure = ar1 \nEstimated Scale Parameters:\n\n            Estimate Std.err\n(Intercept)     1.52  0.0648\n  Link = identity \n\nEstimated Correlation Parameters:\n      Estimate Std.err\nalpha    0.558  0.0264\nNumber of clusters:   437  Maximum cluster size: 4 \n\n\n\nWorking correlation matrix\n\nCorrelation between 1-lagged times given; other lags are raised to the power of their lag\n\n\n\\begin{bmatrix} 1 & \\alpha & \\alpha^2 & \\alpha^3 \\cr \\alpha & 1 & \\alpha & \\alpha^2 \\cr \\alpha^2 & \\alpha & 1 & \\alpha \\cr \\alpha^3 & \\alpha^2 & \\alpha & 1\\end{bmatrix} = \\begin{bmatrix} 1 & 0.558 & 0.311 & 0.174 \\cr 0.558 & 1 & 0.558 & 0.311 \\cr 0.311 & 0.558 & 1 & 0.558 \\cr 0.174 & 0.311 & 0.558 & 1\\end{bmatrix}\n\n\n4.1.4 Independence\n\nNo correlations between time points\n\n\npa_m1_in &lt;- geeglm(imps79 ~ 1 + week + tx + week*tx,\n                       data = schizx1,\n                       id = schizx1$id,\n                       family = gaussian(link = \"identity\"),\n                       corstr = \"independence\")\n\nsummary(pa_m1_in)\n\n\nCall:\ngeeglm(formula = imps79 ~ 1 + week + tx + week * tx, family = gaussian(link = \"identity\"), \n    data = schizx1, id = schizx1$id, corstr = \"independence\")\n\n Coefficients:\n            Estimate Std.err    Wald Pr(&gt;|W|)    \n(Intercept)   5.2674  0.0852 3822.39  &lt; 2e-16 ***\nweek         -0.1749  0.0292   35.85  2.1e-09 ***\ntx           -0.2008  0.0993    4.09    0.043 *  \nweek:tx      -0.1849  0.0328   31.77  1.7e-08 ***\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\nCorrelation structure = independence \nEstimated Scale Parameters:\n\n            Estimate Std.err\n(Intercept)     1.52  0.0645\nNumber of clusters:   437  Maximum cluster size: 4 \n\n\n\nWorking correlation matrix\n\nNo correlations between time points\n\n\n\\begin{bmatrix} 1 & 0 & 0 & 0 \\cr 0 & 1 & 0 & 0 \\cr 0 & 0 & 1 & 0 \\cr 0 & 0 & 0 & 1\\end{bmatrix}\n\n\n4.1.5 Compare models\n\nUse the QIC (Quasi-likelihood Information Criterion)\n\nUse the QIC() function in the MuMIn package\n(Confusingly, there is also a QIC() function in geepack but it works differently and gives different results)\n\n\n\nlibrary(MuMIn)\n\nRegistered S3 methods overwritten by 'MuMIn':\n  method        from \n  nobs.multinom broom\n  nobs.fitdistr broom\n\n\n\nAttaching package: 'MuMIn'\n\n\nThe following object is masked from 'package:geepack':\n\n    QIC\n\nMuMIn::QIC(pa_m1_un)\n\n QIC \n1573 \n\nMuMIn::QIC(pa_m1_cs)\n\n QIC \n1579 \n\nMuMIn::QIC(pa_m1_ar)\n\n QIC \n1577 \n\nMuMIn::QIC(pa_m1_in)\n\n QIC \n1581 \n\n\n\nThe model with unstructured working correlation matrix is best (lowest QIC)\n\n\n\n4.1.6 Summary\n\nsummary(pa_m1_un)$coefficients\n\n            Estimate Std.err    Wald Pr(&gt;|W|)\n(Intercept)    5.249  0.0855 3769.43 0.00e+00\nweek          -0.139  0.0301   21.39 3.75e-06\ntx            -0.167  0.0995    2.82 9.34e-02\nweek:tx       -0.200  0.0340   34.72 3.81e-09\n\n\n\nIntercept: b_0 = 5.249, s.e. = 0.0855, \\chi^2 = 3769.43, p&lt;.0001\n\nAt baseline (week = 0), individuals in the placebo group (tx = 0) have a predicted IMPS score of 5.249.\n\nEffect of week: b_1 = -0.139, s.e. = 0.0301, \\chi^2 = 21.39, p&lt;.0001\n\nIndividuals in the placebo group (tx = 0) decrease an average of 0.139 points per week.\n\nEffect of tx: b_2 = -0.167, s.e. = 0.0995, \\chi^2 = 2.82, p = 0.0934\n\nAt baseline (week = 0), the treatment group (tx = 1) average is 0.167 points lower than the placebo group (tx = 0) average, which is not significant.\n\nEffect of week*tx: b_3 = -0.200, s.e. = 0.0340, \\chi^2 = 34.72, p&lt;.0001\n\nThe change over time for the treatment group (tx = 1) is 0.200 points lower than the change over time for the placebo group (tx = 0).\n\nNo interpretation for the working correlation matrix; it just informs the standard errors.\n\n\n\n\n4.2 Subject-specific models\n\nlmer() function from the lme4 package\n\nPlus lmerTest to give p-values for coefficients\nModel in y ~ x format\n\nPlus: Random effects go at the end in parentheses\n1 alone for random intercept only: People can vary in their intercepts (means)\n1 + week for random intercept and random slope: People can vary in their intercepts (means) as well as their slopes (change over time)\n|id tells it what the unit is: here, id identified the unit\n\ndata\nREML = \"false\": Don’t use reduced maximum likelihood to estimate (i.e., use full maximum likelihood). This uses all information for all estimates.\n\nThere are times to change this, but we’re not going to get into it here\n\n\n\n\n4.2.1 Random intercepts only\n\nss_m1_ri &lt;- lmer(imps79 ~ 1 + week + tx + week*tx + (1|id), \n              data = schizx1, \n              REML = \"false\")\n\nsummary(ss_m1_ri)\n\nLinear mixed model fit by maximum likelihood . t-tests use Satterthwaite's\n  method [lmerModLmerTest]\nFormula: imps79 ~ 1 + week + tx + week * tx + (1 | id)\n   Data: schizx1\n\n      AIC       BIC    logLik -2*log(L)  df.resid \n     4825      4857     -2407      4813      1563 \n\nScaled residuals: \n   Min     1Q Median     3Q    Max \n-3.307 -0.529  0.026  0.576  3.629 \n\nRandom effects:\n Groups   Name        Variance Std.Dev.\n id       (Intercept) 0.627    0.792   \n Residual             0.888    0.943   \nNumber of obs: 1569, groups:  id, 437\n\nFixed effects:\n             Estimate Std. Error        df t value Pr(&gt;|t|)    \n(Intercept)    5.2514     0.1028  710.9771   51.09  &lt; 2e-16 ***\nweek          -0.1551     0.0234 1216.4976   -6.62  5.3e-11 ***\ntx            -0.1802     0.1183  708.3845   -1.52     0.13    \nweek:tx       -0.2135     0.0265 1208.6378   -8.06  1.8e-15 ***\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\nCorrelation of Fixed Effects:\n        (Intr) week   tx    \nweek    -0.461              \ntx      -0.869  0.401       \nweek:tx  0.408 -0.885 -0.464\n\n\n\n\n4.2.2 Random intercepts and slopes\n\nss_m1_ris &lt;- lmer(imps79 ~ 1 + week + tx + week*tx + (1 + week|id), \n              data = schizx1, \n              REML = \"false\")\n\nsummary(ss_m1_ris)\n\nLinear mixed model fit by maximum likelihood . t-tests use Satterthwaite's\n  method [lmerModLmerTest]\nFormula: imps79 ~ 1 + week + tx + week * tx + (1 + week | id)\n   Data: schizx1\n\n      AIC       BIC    logLik -2*log(L)  df.resid \n     4724      4767     -2354      4708      1561 \n\nScaled residuals: \n   Min     1Q Median     3Q    Max \n-3.572 -0.453  0.086  0.552  3.054 \n\nRandom effects:\n Groups   Name        Variance Std.Dev. Corr \n id       (Intercept) 0.4075   0.638         \n          week        0.0288   0.170    0.30 \n Residual             0.7084   0.842         \nNumber of obs: 1569, groups:  id, 437\n\nFixed effects:\n            Estimate Std. Error       df t value Pr(&gt;|t|)    \n(Intercept)   5.2425     0.0873 445.7989   60.06  &lt; 2e-16 ***\nweek         -0.1437     0.0284 357.9114   -5.06  6.7e-07 ***\ntx           -0.1599     0.1004 443.1104   -1.59     0.11    \nweek:tx      -0.2377     0.0321 351.3774   -7.40  1.0e-12 ***\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\nCorrelation of Fixed Effects:\n        (Intr) week   tx    \nweek    -0.262              \ntx      -0.869  0.228       \nweek:tx  0.232 -0.884 -0.258\n\n\n\n\n4.2.3 Compare models\n\nUse the AIC or BIC\n\n\nAIC(ss_m1_ri)\n\n[1] 4825\n\nAIC(ss_m1_ris)\n\n[1] 4724\n\nBIC(ss_m1_ri)\n\n[1] 4857\n\nBIC(ss_m1_ris)\n\n[1] 4767\n\n\n\nThe model with both random intercepts and slopes is best (lowest AIC and BIC)\n\n\n\n4.2.4 Summary\n\nsummary(ss_m1_ris)$coefficients\n\n            Estimate Std. Error  df t value  Pr(&gt;|t|)\n(Intercept)    5.243     0.0873 446   60.06 8.39e-216\nweek          -0.144     0.0284 358   -5.06  6.69e-07\ntx            -0.160     0.1004 443   -1.59  1.12e-01\nweek:tx       -0.238     0.0321 351   -7.40  1.01e-12\n\nVarCorr(ss_m1_ris)\n\n Groups   Name        Std.Dev. Corr \n id       (Intercept) 0.638         \n          week        0.170    0.30 \n Residual             0.842         \n\n\n\n4.2.4.1 Fixed effects\n\nIntercept: b_0 = 5.243, s.e. = 0.0873, t(445.80) = 60.06, p&lt;.0001\n\nAt baseline (week = 0), individuals in the placebo group (tx = 0) have a predicted IMPS score of 5.243.\n\nEffect of week: b_1 = -0.144, s.e. = 0.0284, t(357.91) = -5.06, p&lt;.0001\n\nIndividuals in the placebo group (tx = 0) decrease an average of 0.144 points per week.\n\nEffect of tx: b_2 = -0.160, s.e. = 0.1004, t(443.11) = -1.59, p = 0.112\n\nAt baseline (week = 0), the treatment group (tx = 1) average is 0.160 points lower than the placebo group (tx = 0) average, which is not significant.\n\n**Effect of week*tx**: b_3 = -0.238, s.e. = 0.0321, t(351.38) = -7.40, p&lt;.0001\n\nThe change over time for the treatment group (tx = 1) is 0.238 lower than the change over time for the placebo group (tx = 0).\n\n\n\n\n4.2.4.2 Random effects\n\nWe assume that intercepts and slopes are normally distributed around the fixed effect (average) value\n\n95% of individuals will have slopes in fixed\\ effect \\pm 1.96 * SD_{randomeffect}\nThis is not a confidence interval as with statistical inference and p-values, but they are often called “random effects confidence intervals”\n\nRandom intercept: Variance = 0.4075, SD = 0.638\n\nPlacebo group: Intercept = 5.243\n\n95% of placebo individual intercepts are between 5.243 - 1.96 * 0.638 and 5.243 + 1.96 * 0.638\n95% of placebo individual intercepts are between [3.99, 6.49]\n\nTreatment group = 5.243 + -0.160 = 5.083\n\n95% of treatment individual intercepts are between 5.083 - 1.96 * 0.638 and 5.083 + 1.96 * 0.638\n95% of treatment individual intercepts are between [3.83, 6.33]\n\n\nRandom slope: Variance = 0.0288, SD = 0.170\n\nPlacebo group: Slope = -0.144\n\n95% of placebo individual slopes are between -0.144 - 1.96 * 0.170 and -0.144 + 1.96 * 0.170\n95% of placebo individual slopes are between [-0.48, 0.19]\n\nTreatment group: Slope = -0.144 + -0.238 = -0.381\n\n95% of treatment individual slopes are between -0.381 - 1.96 * 0.170 and -0.381 + 1.96 * 0.170\n95% of treatment individual slopes are between [-0.71, -0.05]\n\n\nRandom intercept-slope correlation = 0.30\n\nDon’t really interpret this\nPositive correlation means that individuals with high intercepts also have high slopes (and vice versa)\nNegative correlation means that individuals with high intercepts also have low slopes (and vice versa)\n\n\n\n\n\n\n4.3 Compare PA and SS models\n\nSame pattern of results\n\nSignificant intercept, time coefficient, treatment * time interaction\nNS treatment coefficient\nSame general effects (see plot below)\n\nDifferent interpretations\n\nPA: For people, there is a decrease in symptoms (ignoring the individual)\n\nEffect across all people, all time points, with standard errors adjusted\n\nSS: For a person, there is a decrease in symptoms\n\nEffect estimated for each person, then averaged together\n\n\n\n\nset.seed(1)\nggplot(data = schizx1, aes(x = week, y = imps79, group = tx)) +\n    geom_jitter(alpha = 0.3, width = 0.2, \n                aes(color = as.factor(tx))) + \n    scale_y_continuous(breaks=seq(1,7,1)) +\n  scale_color_discrete(label = c(\"Placebo\", \"Treatment\"), palette = c(CS_grey, CS_red)) +\n  labs(color = \"tx group\") +\n  geom_abline(intercept = 5.2492153, slope = -0.1389836, \n              color = CS_grey, linewidth = 2) +\n  geom_abline(intercept = 5.2492153 - 0.1669823, slope = -0.1389836 - 0.2003828, \n              color = CS_red, linewidth = 2) + \n  geom_abline(intercept = 5.24252, slope = -0.14372, \n              color = CS_grey, linewidth = 2, linetype = \"dashed\") +\n  geom_abline(intercept = 5.24252 - 0.15990, slope = -0.14372 - 0.23772, \n              color = CS_red, linewidth = 2, linetype = \"dashed\")\n\nWarning: Removed 179 rows containing missing values or values outside the scale range\n(`geom_point()`).\n\n\n\n\n\n\n\n\n\n\n\n4.4 Binary outcome\n\n4.4.1 Plot of data\n\nPoints are jittered both horizontally and vertically\n\n\nset.seed(1)\nggplot(data = schizx1, aes(x = week, y = imps79b)) +\n    geom_jitter(width = 0.3, height = 0.1, alpha = 0.2, aes(color = as.factor(tx))) +\n    scale_y_continuous(breaks=seq(0,1,0.2)) +\n  scale_color_discrete(palette = c(CS_grey, CS_red)) +\n    theme(legend.position = \"none\")\n\nWarning: Removed 179 rows containing missing values or values outside the scale range\n(`geom_point()`).\n\n\n\n\n\n\n\n\n\n\n\n4.4.2 Population-averaged model\n\ngeeglm() function from geepack\n\nModel in y ~ x format\ndata\nid variable identifies the unit (who has repeated measures?)\nfamily: binomial(\"logit\") for logistic regression (binary outcome)\ncorstr: structure of working correlation matrix\n\nunstructured, exchangeable, ar1, independence\n\n\n\n\npa_m1_un_bin &lt;- geeglm(imps79b ~ 1 + week + tx + week*tx,\n                       data = schizx1,\n                       id = schizx1$id,\n                       family = binomial(\"logit\"),\n                       corstr = \"unstructured\")\n\nsummary(pa_m1_un_bin)\n\n\nCall:\ngeeglm(formula = imps79b ~ 1 + week + tx + week * tx, family = binomial(\"logit\"), \n    data = schizx1, id = schizx1$id, corstr = \"unstructured\")\n\n Coefficients:\n            Estimate Std.err  Wald Pr(&gt;|W|)    \n(Intercept)   3.0579  0.3310 85.35  &lt; 2e-16 ***\nweek         -0.3317  0.0800 17.19  3.4e-05 ***\ntx           -0.5671  0.3545  2.56    0.110    \nweek:tx      -0.1560  0.0856  3.32    0.068 .  \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\nCorrelation structure = unstructured \nEstimated Scale Parameters:\n\n            Estimate Std.err\n(Intercept)    0.967   0.139\n  Link = identity \n\nEstimated Correlation Parameters:\n          Estimate Std.err\nalpha.1:2   0.0623  0.0597\nalpha.1:3  -0.0296  0.0296\nalpha.1:4  -0.0120  0.0302\nalpha.2:3   0.5338  0.1145\nalpha.2:4   0.1019  0.0573\nalpha.3:4   0.4705  0.0876\nNumber of clusters:   437  Maximum cluster size: 4 \n\n\n\nModel: logit(\\hat{p}) = 3.0579 + -0.3317 * week + -0.5671 * tx + -0.1560 * week * tx\n\nFor placebo (tx = 0): logit(\\hat{p}) = 3.0579 + -0.3317 * week\nFor treatment (tx = 1): logit(\\hat{p}) = (3.0579 - 0.5671) + (-0.3317 + -0.1560) * week\n\n\n\n4.4.2.1 Plot\n\nstat_function() works similar to stat_smooth() or geom_line(), only it lets you specify a function (e.g., a specific regression line) to plot instead\n\nfun = function(x) followed by the function, where x stands in for whatever your actual x variable is in the plot (here, week)\nn = 100 uses 100 points along the x range and interpolates between them\nOther options (like color, lwd, etc) are similar to geom_line()\n\n\n\nset.seed(1)\nggplot(data = schizx1, aes(x = week, y = imps79b)) +\n  geom_jitter(width = 0.3, height = 0.1, alpha = 0.2, aes(color = as.factor(tx))) +\n  scale_y_continuous(breaks=seq(0,1,0.2)) +\n  stat_function(fun = function(x) exp(3.0579 + -0.3317*x)/(1+exp(3.0579 + -0.3317*x)), \n                n = 100, color = CS_grey, lwd = 1) +\n  stat_function(fun = function(x) exp((3.0579 -0.5671) + (-0.3317 -0.1560)*x)/(1+exp((3.0579 -0.5671) + (-0.3317 -0.1560)*x)), \n                n = 100, color = CS_red, lwd = 1) +\n  scale_color_discrete(palette = c(CS_grey, CS_red)) +\n  theme(legend.position = \"none\")\n\nWarning: Removed 179 rows containing missing values or values outside the scale range\n(`geom_point()`).\n\n\n\n\n\n\n\n\n\n\n\n\n4.4.3 Subject-specific model\n\nglmer() function from the lme4 package\n\nWorks very similar to lmer() from the same package\nPlus lmerTest to give p-values for coefficients\nModel in y ~ x format\n\nPlus: Random effects go at the end in parentheses\n1 alone for random intercept only: People can vary in their intercepts (means)\n1 + week for random intercept and random slope: People can vary in their intercepts (means) as well as their slopes (change over time)\n|id tells it what the unit is: here, id identified the unit\n\ndata\nfamily = binomial(link = \"logit\") for logistic regression\n\n\n\n\n\n\n\n\nNote\n\n\n\n\nThis model uses random intercepts only: (1|id)\n\nThe model with random slopes too ((1 + week|id)) does strange things…\nCheck it out\n\n\n\n\n\nss_m1_ris_bin &lt;- glmer(imps79b ~ 1 + week + tx + week*tx + (1|id),\n                       data = schizx1,\n                       family = binomial(link = \"logit\"))\n\nsummary(ss_m1_ris_bin)\n\nGeneralized linear mixed model fit by maximum likelihood (Laplace\n  Approximation) [glmerMod]\n Family: binomial  ( logit )\nFormula: imps79b ~ 1 + week + tx + week * tx + (1 | id)\n   Data: schizx1\n\n      AIC       BIC    logLik -2*log(L)  df.resid \n     1283      1310      -637      1273      1564 \n\nScaled residuals: \n   Min     1Q Median     3Q    Max \n-6.039  0.082  0.166  0.303  2.841 \n\nRandom effects:\n Groups Name        Variance Std.Dev.\n id     (Intercept) 3.06     1.75    \nNumber of obs: 1569, groups:  id, 437\n\nFixed effects:\n            Estimate Std. Error z value Pr(&gt;|z|)    \n(Intercept)   4.2442     0.4473    9.49  &lt; 2e-16 ***\nweek         -0.4647     0.0889   -5.23  1.7e-07 ***\ntx           -0.6268     0.4418   -1.42   0.1560    \nweek:tx      -0.2816     0.1008   -2.79   0.0052 ** \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\nCorrelation of Fixed Effects:\n        (Intr) week   tx    \nweek    -0.711              \ntx      -0.805  0.637       \nweek:tx  0.438 -0.806 -0.691\n\n\n\nModel: logit(\\hat{p}) = 4.2442 + -0.4647 * week + -0.6268 * tx + -0.2816 * week * tx\n\nFor placebo (tx = 0): logit(\\hat{p}) = 4.2442 + -0.4647 * week\nFor treatment (tx = 1): logit(\\hat{p}) = (4.2442 - 0.6268) + (-0.4647 + -0.2816) * week\n\n\n\n4.4.3.1 Plot\n\nset.seed(1)\nggplot(data = schizx1, aes(x = week, y = imps79b)) +\n    geom_jitter(width = 0.3, height = 0.1, alpha = 0.2, aes(color = as.factor(tx))) +\n    scale_y_continuous(breaks=seq(0,1,0.2)) +\n    stat_function(fun = function(x) exp(4.2442 + -0.4647*x)/(1+exp(4.2442 + -0.467*x)), n = 100, color = CS_grey, lwd = 1, linetype = \"dashed\") +\n    stat_function(fun = function(x) exp((4.2442 - 0.6268) + (-0.4647 - 0.2816)*x)/(1+exp((4.2442 - 0.6268) + (-0.4647 - 0.2816)*x)), n = 100, color = CS_red, lwd = 1, linetype = \"dashed\") +\n    scale_color_discrete(palette = c(CS_grey, CS_red)) +\n    theme(legend.position = \"none\")\n\nWarning: Removed 179 rows containing missing values or values outside the scale range\n(`geom_point()`).\n\n\n\n\n\n\n\n\n\n\n\n\n4.4.4 Combined plot\n\nSolid lines are population-averaged, dashed lines are subject-specific\n\n\nset.seed(1)\nggplot(data = schizx1, aes(x = week, y = imps79b)) +\n    geom_jitter(width = 0.3, height = 0.1, alpha = 0.2, aes(color = as.factor(tx))) +\n    scale_y_continuous(breaks=seq(0,1,0.2)) +\n    stat_function(fun = function(x) exp(3.0579 + -0.3317*x)/(1+exp(3.0579 + -0.3317*x)), n = 100, color = CS_grey, lwd = 1) +\n    stat_function(fun = function(x) exp((3.0579 -0.5671) + (-0.3317 -0.1560)*x)/(1+exp((3.0579 -0.5671) + (-0.3317 -0.1560)*x)), n = 100, color = CS_red, lwd = 1) +\n    stat_function(fun = function(x) exp(4.2442 + -0.4647*x)/(1+exp(4.2442 + -0.467*x)), n = 100, color = CS_grey, lwd = 1, linetype = \"dashed\") +\n    stat_function(fun = function(x) exp((4.2442 - 0.6268) + (-0.4647 - 0.2816)*x)/(1+exp((4.2442 - 0.6268) + (-0.4647 - 0.2816)*x)), n = 100, color = CS_red, lwd = 1, linetype = \"dashed\") +\n  scale_color_discrete(palette = c(CS_grey, CS_red)) +\n    theme(legend.position = \"none\")\n\nWarning: Removed 179 rows containing missing values or values outside the scale range\n(`geom_point()`)."
   },
   {
     "objectID": "lab/BTS510-25-lab2supp.html",
@@ -5563,33 +5626,5 @@
     "title": "Introduction to Biostatistics",
     "section": "4.1 Interactions",
     "text": "4.1 Interactions\n\nNon-additive effects\n\nRelationship differs across groups\nEasy to add to the model\n\nInterpretation is more difficult"
-  },
-  {
-    "objectID": "assignments/present.html",
-    "href": "assignments/present.html",
-    "title": "Final project: Part 3",
-    "section": "",
-    "text": "Given in class on Thursday, December 17, 2026\n\nAlso upload your presentation to Canvas\n\nBrief presentation about your project\n\nShoot for ~5 minutes to allow for questions and inevitable underestimation of how long you’ll talk\nEach of you will have ~9 minutes, including switching between people\nJust the highlights or the most interesting thing you found\n\nSoft limit of 5 slides\nFeel free to make your presentation in whatever format you’d like BUT\n\nRemember that you can use quarto to make slides that do all the analyses and make all the plots"
-  },
-  {
-    "objectID": "assignments/present.html#presentation",
-    "href": "assignments/present.html#presentation",
-    "title": "Final project: Part 3",
-    "section": "",
-    "text": "Given in class on Thursday, December 17, 2026\n\nAlso upload your presentation to Canvas\n\nBrief presentation about your project\n\nShoot for ~5 minutes to allow for questions and inevitable underestimation of how long you’ll talk\nEach of you will have ~9 minutes, including switching between people\nJust the highlights or the most interesting thing you found\n\nSoft limit of 5 slides\nFeel free to make your presentation in whatever format you’d like BUT\n\nRemember that you can use quarto to make slides that do all the analyses and make all the plots"
-  },
-  {
-    "objectID": "assignments/paper.html",
-    "href": "assignments/paper.html",
-    "title": "Final project: Part 4",
-    "section": "",
-    "text": "Assignment due by midnight on Sunday, December 20, 2026\n\nUpload your paper to Canvas\n\nWrite up your project like a standard article\n\nIntroduction (brief), Methods, Results, Discussion\nKeep in mind: Research question \\rightarrow Analysis \\rightarrow Result \\rightarrow Answering the research question\n\nMy estimate of how long it should be: ~ 10 pages (including a couple figures and some references)\n\nBut you know how you write, so 10 pages is not a limit or a goal necessary, but a guide\nIf you have more than 15 pages, it’s too long\nIf you only have about 5 pages, it’s too short\n\nI don’t care about formatting style or anything like that"
-  },
-  {
-    "objectID": "assignments/paper.html#final-paper",
-    "href": "assignments/paper.html#final-paper",
-    "title": "Final project: Part 4",
-    "section": "",
-    "text": "Assignment due by midnight on Sunday, December 20, 2026\n\nUpload your paper to Canvas\n\nWrite up your project like a standard article\n\nIntroduction (brief), Methods, Results, Discussion\nKeep in mind: Research question \\rightarrow Analysis \\rightarrow Result \\rightarrow Answering the research question\n\nMy estimate of how long it should be: ~ 10 pages (including a couple figures and some references)\n\nBut you know how you write, so 10 pages is not a limit or a goal necessary, but a guide\nIf you have more than 15 pages, it’s too long\nIf you only have about 5 pages, it’s too short\n\nI don’t care about formatting style or anything like that"
   }
 ]
